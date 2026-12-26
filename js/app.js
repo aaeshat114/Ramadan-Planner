@@ -152,8 +152,8 @@ const Settings=()=>{
   const act=S.activeVersion==='v1'?v1:v2;
   return <div>
     {cat('ap',t('appearance'),`${t('theme.'+S.theme)} · ${S.lang.toUpperCase()}`,<>
-      {sub(t('theme'),<div className="g7" style={{marginTop:10,...(themes.length>7&&{gridTemplateColumns:'repeat(4,1fr)'})}}>{themes.map(h=><button key={h.id} className={'tile'+(S.theme===h.id?' on':'')} aria-label={t('theme.'+h.id)} onClick={()=>setS({theme:h.id})}><ThemeIcon t={h.id}/></button>)}</div>)}
-      {!pm&&sub(t('themeCode'),<form className="row" style={{marginTop:8}} onSubmit={redeem}><input className="inp" style={{flex:1}} value={code} onChange={e=>{setCode(e.target.value);setBadCode(false)}} aria-label={t('themeCode')} autoCapitalize="none" autoComplete="off"/><button className="btn">{t('unlock')}</button></form>)}
+      {sub(t('theme'),<div className="g7" style={{marginTop:10,...(themes.length>7&&{gridTemplateColumns:'repeat(8,minmax(0,1fr))',gap:4})}}>{themes.map(h=><button key={h.id} className={'tile'+(S.theme===h.id?' on':'')} aria-label={t('theme.'+h.id)} onClick={()=>setS({theme:h.id})}><ThemeIcon t={h.id}/></button>)}</div>)}
+      {!pm&&sub(t('themeCode'),<form className="row" style={{marginTop:8}} onSubmit={redeem}><input className="inp" style={{flex:1,minWidth:0,width:'100%'}} value={code} onChange={e=>{setCode(e.target.value);setBadCode(false)}} aria-label={t('themeCode')} autoCapitalize="none" autoComplete="off" autoCorrect="off" spellCheck={false}/><button className="btn" style={{flex:'none',width:'auto'}}>{t('unlock')}</button></form>)}
       {!pm&&badCode&&<p className="sm mut" role="alert">{t('badCode')}</p>}
       {sub(t('language'),<div className="row" style={{marginTop:8}}>{LANGS.map(l=><button key={l.id} className={'chip'+(S.lang===l.id?' on':'')} onClick={()=>setS({lang:l.id})}>{l.label}</button>)}</div>)}
       {sub(t('handwritingFor'),Object.keys(S.handdrawnFonts).map(k=>sw(t('hd.'+k),S.handdrawnFonts[k],()=>setS({handdrawnFonts:{...S.handdrawnFonts,[k]:!S.handdrawnFonts[k]}}))))}</>)}
