@@ -127,6 +127,9 @@ const Dialogs=({dlg,setDlg})=>{
 };
 const Settings=()=>{
   const {t,S,setS,v1,v2,updateV}=useApp();
+  const [pm,setPm]=useState(pmUnlocked),[code,setCode]=useState(''),[badCode,setBadCode]=useState(false);
+  const themes=pm||S.theme==='promuslimky'?[...THEMES,{id:'promuslimky'}]:THEMES;
+  const redeem=e=>{e.preventDefault();if(code.trim().toLowerCase()!=='promuslimky')return setBadCode(true);unlockPm();setPm(true);setS({theme:'promuslimky'})};
   const [dlg,setDlg]=useState(null),[help,setHelp]=useState(false);
   const [open,setOpen]=useState(()=>{try{return JSON.parse(localStorage.getItem('r1448_set_open'))||{ap:true}}catch(e){return{ap:true}}});
   const tog=k=>{const n={...open,[k]:!open[k]};setOpen(n);try{localStorage.setItem('r1448_set_open',JSON.stringify(n))}catch(e){}};
@@ -149,7 +152,9 @@ const Settings=()=>{
   const act=S.activeVersion==='v1'?v1:v2;
   return <div>
     {cat('ap',t('appearance'),`${t('theme.'+S.theme)} · ${S.lang.toUpperCase()}`,<>
-      {sub(t('theme'),<div className="g7" style={{marginTop:10}}>{THEMES.map(h=><button key={h.id} className={'tile'+(S.theme===h.id?' on':'')} aria-label={t('theme.'+h.id)} onClick={()=>setS({theme:h.id})}><ThemeIcon t={h.id}/></button>)}</div>)}
+      {sub(t('theme'),<div className="g7" style={{marginTop:10,...(themes.length>7&&{gridTemplateColumns:'repeat(4,1fr)'})}}>{themes.map(h=><button key={h.id} className={'tile'+(S.theme===h.id?' on':'')} aria-label={t('theme.'+h.id)} onClick={()=>setS({theme:h.id})}><ThemeIcon t={h.id}/></button>)}</div>)}
+      {!pm&&sub(t('themeCode'),<form className="row" style={{marginTop:8}} onSubmit={redeem}><input className="inp" style={{flex:1}} value={code} onChange={e=>{setCode(e.target.value);setBadCode(false)}} aria-label={t('themeCode')} autoCapitalize="none" autoComplete="off"/><button className="btn">{t('unlock')}</button></form>)}
+      {!pm&&badCode&&<p className="sm mut" role="alert">{t('badCode')}</p>}
       {sub(t('language'),<div className="row" style={{marginTop:8}}>{LANGS.map(l=><button key={l.id} className={'chip'+(S.lang===l.id?' on':'')} onClick={()=>setS({lang:l.id})}>{l.label}</button>)}</div>)}
       {sub(t('handwritingFor'),Object.keys(S.handdrawnFonts).map(k=>sw(t('hd.'+k),S.handdrawnFonts[k],()=>setS({handdrawnFonts:{...S.handdrawnFonts,[k]:!S.handdrawnFonts[k]}}))))}</>)}
     {cat('mo',t('modules'),t('nShown',{n:vis.length}),<>{hint(t('introModules'))}{MODULE_IDS.map(m=>{const on=S.moduleVisibility[m];return sw(t('nav.'+m),on,()=>setS({moduleVisibility:{...S.moduleVisibility,[m]:!on}}),on&&vis.length===1)})}{hint(t('modulesHint'))}</>)}

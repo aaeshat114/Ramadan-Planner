@@ -10,10 +10,17 @@ const SLOT_LAYOUT=i=>i===0?{shared:['dinner']}:i===EID?{adult:['breakfast','lunc
 // Claude decides: one slots map keyed "group.slot" so rendering never branches on day type.
 const emptyDay=i=>{const s={};Object.entries(SLOT_LAYOUT(i)).forEach(([g,ks])=>ks.forEach(k=>{s[g+'.'+k]=[]}));return{slots:s}};
 const emptyVersion=sw=>({mealsCalendar:Array.from({length:DAYS},(_,i)=>emptyDay(i)),mealLibrary:[],activities:[],preplan:Array.from({length:60},()=>({id:uid(),task:'',completed:false,groupId:null})),preplanGroups:[],notes:[],shoppingList:'',linkGroups:[],startWeekday:sw});
+// ProMuslimky theme: hidden until opened via ?promuslimky or unlocked with the code. The flag stays on this device.
+const PM_KEY='r1448_pm';
+const unlockPm=()=>{try{localStorage.setItem(PM_KEY,'1')}catch(e){}};
+const PM_LINK=new URLSearchParams(location.search).has('promuslimky');
+const pmUnlocked=()=>{try{return localStorage.getItem(PM_KEY)==='1'}catch(e){return PM_LINK}};
+const PM_FIRST=PM_LINK&&!pmUnlocked(); // switch to the theme only on the first visit through the link
+if(PM_LINK)unlockPm();
 const DEFAULT_SETTINGS={theme:'sage',lang:'en',moduleVisibility:{today:true,meals:true,activities:true,preplan:true,notes:true},activeVersion:'v1',handdrawnFonts:{meals:false,activities:false,preplan:false,notes:false},cloud:{binId:'',masterKey:''}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const loadSettings=()=>{const r=read(LS.s)||{},D=DEFAULT_SETTINGS;return{...D,...r,moduleVisibility:{...D.moduleVisibility,...r.moduleVisibility},handdrawnFonts:{...D.handdrawnFonts,...r.handdrawnFonts},cloud:{...D.cloud,...r.cloud}}};
+const loadSettings=()=>{const r=read(LS.s)||{},D=DEFAULT_SETTINGS;return{...D,...r,...(PM_FIRST&&{theme:'promuslimky'}),moduleVisibility:{...D.moduleVisibility,...r.moduleVisibility},handdrawnFonts:{...D.handdrawnFonts,...r.handdrawnFonts},cloud:{...D.cloud,...r.cloud}}};
 // Placeholder start weekdays (v1 Thu, v2 Fri); the real ones are set in Settings.
 const loadVersion=k=>({...emptyVersion(k==='v1'?4:5),...read(LS[k])});
 const WEEK_ORDER=[1,2,3,4,5,6,0]; // week starts Monday: display order only, stored weekday index stays 0 = Sunday
