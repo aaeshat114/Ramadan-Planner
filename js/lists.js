@@ -1,0 +1,64 @@
+// Preplan + Notes (approved design)
+let PRE_SCROLL=0; // Preplan scroll position, kept while the app is open
+const Preplan=({st})=>{
+  const {t,lang,V,updateV}=useApp();
+  const [lock,setLock]=useState(()=>{try{return localStorage.getItem('r1448_pre_lock')==='1'}catch(e){return false}}); // unlocked on first open, then remembered
+  const [filter,setFilter]=useState('all');
+  useEffect(()=>{window.scrollTo(0,PRE_SCROLL);const f=()=>{PRE_SCROLL=window.scrollY};addEventListener('scroll',f);return()=>removeEventListener('scroll',f)},[]);
+  const T=V.preplan,all=filter==='all';
+  const setT=(id,p)=>updateV(v=>({...v,preplan:v.preplan.map(x=>x.id===id?{...x,...p}:x)}));
+  const toggleLock=()=>{const n=!lock;setLock(n);try{localStorage.setItem('r1448_pre_lock',n?'1':'0')}catch(e){}};
+  // Drag by the grip (hold ~0.25 s on touch, just drag with a mouse): the task floats and the ones between it and the target slide one place.
+  const grip=e=>{
+    const pill=e.currentTarget.closest('.pr2'),rows=[...document.querySelectorAll('#pl .pr2')],a=rows.indexOf(pill),pi=rows.map(r=>r.querySelector('.pi')),x0=e.clientX,y0=e.clientY,mouse=e.pointerType==='mouse';
+    const cy=rows.map(r=>{const b=r.getBoundingClientRect();return b.top+b.height/2+scrollY});
+    let on=false,tg=a,timer;
+    const tm=ev=>{if(on)ev.preventDefault()};
+    const begin=()=>{on=true;if(navigator.vibrate)navigator.vibrate(12);pi[a].classList.add('lift')};
+    const place=ev=>{const py=ev.clientY+scrollY;pi[a].style.transform=`translateY(${py-cy[a]}px) scale(1.02)`;let best=1e9;cy.forEach((c,i)=>{if(Math.abs(c-py)<best){best=Math.abs(c-py);tg=i}});
+      pi.forEach((el,i)=>{if(i!==a)el.style.transform=(a<tg&&i>a&&i<=tg)?`translateY(${cy[i-1]-cy[i]}px)`:(a>tg&&i<a&&i>=tg)?`translateY(${cy[i+1]-cy[i]}px)`:''})};
+    const end=()=>{clearTimeout(timer);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('touchmove',tm)};
+    const mv=ev=>{if(!on){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<=8)return;if(mouse)begin();else{end();return}}
+      if(ev.clientY<130)scrollBy(0,-14);else if(innerHeight-ev.clientY<110)scrollBy(0,14);place(ev)};
+    const up=ev=>{const was=on,to=tg;end();if(was){pi.forEach(el=>{el.style.transform='';el.classList.remove('lift')});if(ev.type==='pointerup'&&to!==a)updateV(v=>{const p=[...v.preplan],[m]=p.splice(a,1);p.splice(to,0,m);return{...v,preplan:p}})}};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('touchmove',tm,{passive:false});
+    if(!mouse)timer=setTimeout(begin,260);
+  };
+  const row=(x,k)=>{const n=60-k;return <div key={x.id} className={'pr2'+(n===st.n?' cur':'')+(x.completed?' dn':'')}>
+    <span className="pn">{n}</span>
+    <div className="pi"><button className={'cb2'+(x.completed?' on':'')} aria-label={t('ok')} onClick={()=>setT(x.id,{completed:!x.completed})}>{x.completed&&<Icon n="st.ready" size={14}/>}</button>
+      <input className="hd-preplan" placeholder={t('task')} value={x.task} onChange={e=>setT(x.id,{task:e.target.value})}/>
+      {!lock&&all&&<span className="dh" aria-label="⠿" onPointerDown={grip}>⠿</span>}</div></div>};
+  const body=[];
+  for(let k=0;k<60;k+=7){const b=T.slice(k,k+7).map((x,j)=>[x,k+j]).filter(([x])=>all||x.task.trim());if(!b.length)continue;const w=Math.ceil((60-k)/7);
+    body.push(<div className="wk2" key={'w'+k}><span>{w>1?t('weeksToGo',{n:w}):t('finalWeek')}</span><i></i></div>);b.forEach(([x,i])=>body.push(row(x,i)))}
+  return <div>
+    <div className="row sp" style={{marginBottom:4}}><h2 className="cd">{t(pk(lang,st.n,'dtr'),{n:st.n})}</h2><button className="tile" style={{width:48}} aria-label={t(lock?'unlock':'lock')} onClick={toggleLock}><Icon n={lock?'lock':'unlock'}/></button></div>
+    <div className="row sp" style={{margin:'12px 0'}}><div className="seg"><button className={all?'on':''} onClick={()=>setFilter('all')}>{t('allDays')}</button><button className={all?'':'on'} onClick={()=>setFilter('planned')}>{t('withTasks')}</button></div></div>
+    <div id="pl">{body.length?body:<p className="mut" style={{textAlign:'center',padding:'20px 0'}}>{t('noTasksYet')}</p>}</div>
+    {!lock&&all&&<p className="mut sm" style={{textAlign:'center',margin:'14px 0 0'}}>{t('dragHint')}</p>}
+  </div>;
+};
+const Notes=()=>{
+  const {t,V,updateV,focus}=useApp();
+  const [view,setView]=useState('pills'),[open,setOpen]=useState(focus&&focus.noteId||null);
+  const sorted=V.notes.map((n,k)=>({n,k})).sort((a,b)=>{const x=a.n.assignedDay==null?1e9:dayIdx(a.n.assignedDay),y=b.n.assignedDay==null?1e9:dayIdx(b.n.assignedDay);return x-y||a.k-b.k}).map(o=>o.n);
+  const n=V.notes.find(x=>x.id===open);
+  const upd=p=>updateV(v=>({...v,notes:v.notes.map(x=>x.id===open?{...x,...p}:x)}));
+  const create=()=>{const id=uid();updateV(v=>({...v,notes:[...v.notes,{id,title:'',content:'',assignedDay:null}]}));setOpen(id)};
+  const badge=x=>x.assignedDay===null?null:<span className="nd">{x.assignedDay==='eid'?t('eid'):x.assignedDay}</span>;
+  const links=n?(n.content.match(URL_RE)||[]):[];
+  return <div>
+    <div className="row sp" style={{marginBottom:12}}><div className="seg"><button className={view==='pills'?'on':''} onClick={()=>setView('pills')}>{t('viewPills')}</button><button className={view==='cards'?'on':''} onClick={()=>setView('cards')}>{t('viewCards')}</button></div><button className="btn pri" onClick={create}>+ {t('newNote')}</button></div>
+    {!sorted.length?<p className="noact">{t('emptyNotes')}</p>:sorted.map(x=>view==='pills'
+      ?<button className="np" key={x.id} onClick={()=>setOpen(x.id)}><span className="t hd-notes">{x.title||t('untitled')}</span>{badge(x)}</button>
+      :<button className="pc nc" key={x.id} onClick={()=>setOpen(x.id)}><div className="row sp"><h4 className="an hd-notes" style={{margin:0}}>{x.title||t('untitled')}</h4>{badge(x)}</div>{x.content&&<p className="ex hd-notes">{x.content}</p>}</button>)}
+    <Sheet open={!!n} title={t('nav.notes')} onClose={()=>setOpen(null)} actions={n&&<><TwoStep className="btn" onConfirm={()=>{updateV(v=>({...v,notes:v.notes.filter(x=>x.id!==open)}));setOpen(null)}}>{t('delete')}</TwoStep><button className="btn pri" onClick={()=>setOpen(null)}>{t('done')}</button></>}>
+      {n&&<div style={{display:'grid',gap:10}}>
+        <input className="inp hd-notes" placeholder={t('noteTitle')} value={n.title} onChange={e=>upd({title:e.target.value})}/>
+        <DayField wd value={n.assignedDay} start={V.startWeekday} onChange={d=>upd({assignedDay:d})}/>
+        <textarea className="inp hd-notes" rows="6" placeholder={t('noteBody')} value={n.content} onChange={e=>upd({content:e.target.value})}/>
+        {links.length>0&&<div className="sm" style={{wordBreak:'break-all'}}>{links.map(u=><a key={u} href={u} target="_blank" rel="noopener noreferrer" style={{color:'var(--primary)',display:'block'}}>{u}</a>)}</div>}
+      </div>}</Sheet>
+  </div>;
+};
