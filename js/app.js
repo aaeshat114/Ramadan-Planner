@@ -81,7 +81,7 @@ const Today=({st,setSt})=>{
   return <div>
     <div className="day"><h2>{label}</h2><div className="wd">{wdName}{!pre&&day===1&&` · ${t('firstFast')}`}</div></div>
     <div style={{padding:'0 40px'}}><input type="range" min="0" max={pre?59:31} value={pre?60-n:day} onChange={onSlide} aria-label={label}/></div>
-    {pre?<div className="pc"><p className="lbl2" style={{margin:'0 0 10px'}}>{t('nav.preplan')}</p><div className="row" style={{gap:8}}>{task&&task.task&&task.completed&&<span style={{color:statusCol('ready')}}><Icon n="st.ready" size={16}/></span>}<p className="hd-preplan" style={{margin:0,fontSize:15,fontWeight:300,color:'var(--dark)',...(task&&task.task&&task.completed&&{textDecoration:'line-through',opacity:.5})}}>{(task&&task.task)||t('noTask')}</p></div></div>:<>
+    {pre?<div className={'pc'+(task&&task.task&&task.completed?' rdy':'')}><div className="row sp" style={{marginBottom:14}}><span className="lbl2">{t('nav.preplan')}</span>{task&&task.task&&task.completed&&<span style={{opacity:.6}}><Icon n="st.ready" size={20}/></span>}</div><p className="hd-preplan" style={{margin:0,fontSize:15,fontWeight:300,color:task&&task.task&&task.completed?'var(--on)':'var(--dark)'}}>{(task&&task.task)||t('noTask')}</p></div>:<>
       {acts.length?acts.map(a=><ActCard key={a.id} a={a} t={t} onClick={()=>go('activities',{day})}/>):<p className="noact">{t('noActToday')}</p>}
       <MealsCard d={V.mealsCalendar[day]} t={t} onClick={()=>go('meals',{day})}/>
       {notes.map(x=><NoteCard key={x.id} n={x} t={t} onClick={()=>go('notes',{noteId:x.id})}/>)}
