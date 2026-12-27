@@ -263,4 +263,4 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .cal1 .cc:not(.wide){height:96px;min-height:0;overflow:hidden}
 .c7 .cc:not(.wide){height:124px}
 .cp{flex:none;white-space:normal}
-.cl{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cpn{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
