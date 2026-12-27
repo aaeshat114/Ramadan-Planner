@@ -69,7 +69,7 @@ const Activities=()=>{
   const drop=id=>z=>upd(id,x=>({...x,day:z.dataset.libz!==undefined?null:dayKey(+z.dataset.day)}));
   const wl=d=>t('wds'+weekdayOf(d,V.startWeekday))[0];
   const drag=a=>({onContextMenu:e=>e.preventDefault(),onPointerDown:e=>holdDrag(e,a.name,drop(a.id),Z)});
-  const pill=(a,lines)=><span key={a.id} {...drag(a)} className={'cp hd-activities'+(rdy(a)?' r':'')} onClick={e=>{e.stopPropagation();if(!justDragged())setEd(a.id)}}>{lines?<span className="cl" style={{WebkitLineClamp:lines}}>{a.name}</span>:a.name}</span>;
+  const pill=(a,lines)=><span key={a.id} {...drag(a)} className={'cp hd-activities'+(rdy(a)?' r':'')} onClick={e=>{e.stopPropagation();if(!justDragged())setEd(a.id)}}>{lines?<span className="cpn" style={{WebkitLineClamp:lines}}>{a.name}</span>:a.name}</span>;
   const cell=(d,k,tot)=>{const list=byDay(d),wide=d===0||d===31,lim=cols===7?4:3,shown=wide?9:list.length>lim?lim-1:lim,n=Math.min(list.length,shown)||1,room=cols===7?96:68,
     lines=wide?0:list.length>lim?1:Math.max(1,Math.floor(((room-3*(n-1))/n-6)/12.5));return <div key={d} data-day={d} className={'cc'+(wide?' wide':'')+(!wide&&(k+1)%cols===0?' er':'')+(!wide&&k>=tot-cols?' eb':'')} onClick={()=>{if(!justDragged())setDsh(d)}}>
     <span className="cn"><span>{d===0?dayLabel(t,0):d===31?t('eid'):String(d).padStart(2,'0')}</span><span className="wl">{wl(d)}</span></span>
