@@ -254,3 +254,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 [data-theme=promuslimky] .nav button.on{color:#341978;background:#e9bbfe}
 [data-theme=promuslimky] .pr2.cur{background:transparent;border:2px solid var(--primary)}
 [data-theme=promuslimky] .pc{box-shadow:0 6px 22px rgba(52,25,120,.09)}
+
+/* Meals: long names wrap inside their column */
+.ch{flex:0 1 auto;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left;border-radius:18px}
+.gc{min-width:0}
+#meals.tc .gcs{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Activities calendar: fixed-height days, names wrap then end in … */
+.cal1 .cc:not(.wide){height:96px;min-height:0;overflow:hidden}
+.c7 .cc:not(.wide){height:124px}
+.cp{flex:none;white-space:normal}
+.cl{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
