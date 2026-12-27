@@ -104,7 +104,7 @@ const Activities=()=>{
         <span className="lbl">{t('supplies')}</span>
         <form onSubmit={e=>{e.preventDefault();addSup()}}><input className="inp hd-activities" enterKeyHint="done" placeholder={t('addSupply')} value={ns} onChange={e=>setNs(e.target.value)}/></form>
         {a.supplies.map(s=><div className="sup" key={s.id}><input className="inp hd-activities" value={s.name} onChange={e=>setSup(s.id,{name:e.target.value})}/>
-          <div className="row" style={{gap:4}}>{STATUSES.map(st=><button key={st.id} className={'stb'+(s.statuses.includes(st.id)?' on':'')} style={{'--c':st.c}} aria-label={t('st.'+st.id)} onClick={()=>setSup(s.id,{statuses:s.statuses.includes(st.id)?s.statuses.filter(y=>y!==st.id):[...s.statuses,st.id]})}><Icon n={'st.'+st.id} size={14}/></button>)}
+          <div className="row wrap" style={{gap:6}}>{STATUSES.map(st=><button key={st.id} className={'stb'+(s.statuses.includes(st.id)?' on':'')} style={{'--c':st.c}} aria-label={t('st.'+st.id)} onClick={()=>setSup(s.id,{statuses:s.statuses.includes(st.id)?s.statuses.filter(y=>y!==st.id):[...s.statuses,st.id]})}><Icon n={'st.'+st.id} size={14}/><span>{t('st.'+st.id)}</span></button>)}
             <span style={{flex:1}}/><TwoStep className="del" onConfirm={()=>upd(a.id,x=>({...x,supplies:x.supplies.filter(y=>y.id!==s.id)}))}>×</TwoStep></div></div>)}
       </div>}</Sheet>
     <Sheet open={dsh!==null} title={dsh===null?'':dayLabel(t,dsh)} onClose={closeDay} actions={<button className="btn pri" onClick={closeDay}>{t('done')}</button>}>

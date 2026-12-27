@@ -59,7 +59,7 @@ const ActCard=({a,t,onClick})=>{
       {rdy?<span style={{opacity:.6}}><Icon n="st.ready" size={20}/></span>
       :<span className="ics2">{some&&<span style={{color:statusCol('ready'),opacity:.6}}><Icon n="st.ready" size={16}/></span>}{need.map(x=><span key={x} style={{color:statusCol(x),opacity:.8}}><Icon n={'st.'+x} size={16}/></span>)}</span>}</div>
     <h3 className="an hd-activities">{a.name}</h3>
-    <div className="row wrap">{sp.map(s=>{const c=s.statuses.length?statusCol(s.statuses[0]):null;return <span key={s.id} className="pill hd-activities" style={rdy||!c?{}:{borderColor:c+'44',color:c}}>{s.name}</span>})}</div>
+    <div className="row wrap">{sp.map(s=>{const c=s.statuses.length?statusCol(s.statuses[0]):null;return <span key={s.id} className="pill hd-activities" style={rdy||!c?{}:{borderColor:`color-mix(in srgb,${c} 27%,transparent)`,color:c}}>{s.name}</span>})}</div>
   </div>;
 };
 const MealsCard=({d,t,onClick})=>{

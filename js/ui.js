@@ -27,7 +27,7 @@ const Sheet=({open,title,onClose,children,actions})=>{
     </div>
   </div>;
 };
-Object.assign(ICONS,{copy:'M9 9h10v11H9zM5 15V4h10',link:'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1','st.ready':'M5 13l4 4L19 7','st.buy':'M6 7h12l-1 13H7zM9 7a3 3 0 016 0','st.find':'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5','st.prepare':'M14 4l6 6-9 9H5v-6z','st.print':'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',lock:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',unlock:'M6 11h12v9H6zM8 11V8a4 4 0 017.5-1.5'});
+Object.assign(ICONS,{copy:'M9 9h10v11H9zM5 15V4h10',link:'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1','st.ready':'M5 13l4 4L19 7','st.buy':'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z','st.find':'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z','st.prepare':'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4','st.print':'M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z',lock:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',unlock:'M6 11h12v9H6zM8 11V8a4 4 0 017.5-1.5'});
 // Two-step confirm: first tap arms it, second tap runs onConfirm; reverts after 3 s.
 const TwoStep=({onConfirm,children,className='',style})=>{
   const {t}=useApp();const [p,setP]=useState(false);

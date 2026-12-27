@@ -25,7 +25,7 @@ const loadSettings=()=>{const r=read(LS.s)||{},D=DEFAULT_SETTINGS;return{...D,..
 const loadVersion=k=>({...emptyVersion(k==='v1'?4:5),...read(LS[k])});
 const WEEK_ORDER=[1,2,3,4,5,6,0]; // week starts Monday: display order only, stored weekday index stays 0 = Sunday
 const dayIdx=d=>d==='eid'?EID:d; // activity/note day value -> slot index
-const STATUSES=[{id:'ready',c:'#638545'},{id:'buy',c:'#bc7e7e'},{id:'find',c:'#768eb2'},{id:'prepare',c:'#867699'},{id:'print',c:'#b29369'}];
+const STATUSES=[{id:'ready',c:'var(--st-ready)'},{id:'buy',c:'var(--st-buy)'},{id:'find',c:'var(--st-find)'},{id:'prepare',c:'var(--st-prepare)'},{id:'print',c:'var(--st-print)'}];
 const isReady=a=>a.supplies.length>0&&a.supplies.every(s=>s.statuses.includes('ready'));
 // ---- Phase 4: link groups, version copy helpers
 const mergeSettings=r=>{const D=DEFAULT_SETTINGS;r=r||{};return{...D,...r,moduleVisibility:{...D.moduleVisibility,...r.moduleVisibility},handdrawnFonts:{...D.handdrawnFonts,...r.handdrawnFonts},cloud:{...D.cloud,...r.cloud}}};
