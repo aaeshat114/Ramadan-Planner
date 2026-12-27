@@ -80,7 +80,7 @@ const Today=({st,setSt})=>{
   const task=V.preplan[60-n];
   return <div>
     <div className="day"><h2>{label}</h2><div className="wd">{wdName}{!pre&&day===1&&` · ${t('firstFast')}`}</div></div>
-    <div style={{padding:'0 40px'}}><input type="range" min="0" max={pre?59:31} value={pre?60-n:day} onChange={onSlide} aria-label={label}/></div>
+    <div style={{padding:'0 40px'}}><input key={pre?'pre':'ram'} type="range" min="0" max={pre?59:31} value={pre?60-n:day} onChange={onSlide} aria-label={label}/></div>
     {pre?<div className={'pc'+(task&&task.task&&task.completed?' rdy':'')}><div className="row sp" style={{marginBottom:14}}><span className="lbl2">{t('nav.preplan')}</span>{task&&task.task&&task.completed&&<span style={{opacity:.6}}><Icon n="st.ready" size={20}/></span>}</div><p className="hd-preplan" style={{margin:0,fontSize:15,fontWeight:300,color:task&&task.task&&task.completed?'var(--on)':'var(--dark)'}}>{(task&&task.task)||t('noTask')}</p></div>:<>
       {acts.length?acts.map(a=><ActCard key={a.id} a={a} t={t} onClick={()=>go('activities',{day})}/>):<p className="noact">{t('noActToday')}</p>}
       <MealsCard d={V.mealsCalendar[day]} t={t} onClick={()=>go('meals',{day})}/>
@@ -186,7 +186,8 @@ const App=()=>{
   const [focus,setFocus]=useState(null); // {day} or {noteId}: set when a Today card opens a module
   const [sel,setSel]=useState({items:[],clip:null}); // selection + pending Meals paste; cleared on module change
   const go=(m,f)=>{setFocus(f||null);setSel({items:[],clip:null});setMod(m)};
-  const [today,setToday]=useState({pre:false,day:1,n:60});
+  const [today,setToday]=useState(()=>({pre:false,day:1,n:60,...read('r1448_today')})); // mode + both slider positions
+  useEffect(()=>{save('r1448_today',today)},[today]);
   const visible=MODULE_IDS.filter(m=>S.moduleVisibility[m]);
   const cur=mod==='settings'||S.moduleVisibility[mod]?mod:(visible[0]||'settings');
   const V=S.activeVersion==='v2'?store.v2:store.v1;
