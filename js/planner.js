@@ -69,10 +69,11 @@ const Activities=()=>{
   const drop=id=>z=>upd(id,x=>({...x,day:z.dataset.libz!==undefined?null:dayKey(+z.dataset.day)}));
   const wl=d=>t('wds'+weekdayOf(d,V.startWeekday))[0];
   const drag=a=>({onContextMenu:e=>e.preventDefault(),onPointerDown:e=>holdDrag(e,a.name,drop(a.id),Z)});
-  const pill=a=><span key={a.id} {...drag(a)} className={'cp hd-activities'+(rdy(a)?' r':'')} onClick={e=>{e.stopPropagation();if(!justDragged())setEd(a.id)}}>{a.name}</span>;
-  const cell=(d,k,tot)=>{const list=byDay(d),wide=d===0||d===31,lim=cols===7?4:3;return <div key={d} data-day={d} className={'cc'+(wide?' wide':'')+(!wide&&(k+1)%cols===0?' er':'')+(!wide&&k>=tot-cols?' eb':'')} onClick={()=>{if(!justDragged())setDsh(d)}}>
+  const pill=(a,lines)=><span key={a.id} {...drag(a)} className={'cp hd-activities'+(rdy(a)?' r':'')} onClick={e=>{e.stopPropagation();if(!justDragged())setEd(a.id)}}>{lines?<span className="cl" style={{WebkitLineClamp:lines}}>{a.name}</span>:a.name}</span>;
+  const cell=(d,k,tot)=>{const list=byDay(d),wide=d===0||d===31,lim=cols===7?4:3,shown=wide?9:list.length>lim?lim-1:lim,n=Math.min(list.length,shown)||1,room=cols===7?96:68,
+    lines=wide?0:list.length>lim?1:Math.max(1,Math.floor(((room-3*(n-1))/n-6)/12.5));return <div key={d} data-day={d} className={'cc'+(wide?' wide':'')+(!wide&&(k+1)%cols===0?' er':'')+(!wide&&k>=tot-cols?' eb':'')} onClick={()=>{if(!justDragged())setDsh(d)}}>
     <span className="cn"><span>{d===0?dayLabel(t,0):d===31?t('eid'):String(d).padStart(2,'0')}</span><span className="wl">{wl(d)}</span></span>
-    {list.slice(0,wide?9:lim).map(pill)}{!wide&&list.length>lim&&<span className="cm">{t('moreN',{n:list.length-lim})}</span>}</div>};
+    {list.slice(0,shown).map(a=>pill(a,lines))}{!wide&&list.length>lim&&<span className="cm">{t('moreN',{n:list.length-shown})}</span>}</div>};
   const off=cols===7?(V.startWeekday+6)%7:0,tot=Math.ceil((off+30)/cols)*cols; // 7 columns = real weeks, Monday first, Day 1 under its weekday
   const grid=<div className={'cal1'+(cols===7?' c7':'')}>{cols===7&&WEEK_ORDER.map(k=><span className="wh" key={'h'+k}>{t('wds'+k)[0]}</span>)}
     {Array.from({length:tot},(_,i)=>{const d=i-off+1;return d>=1&&d<=30?cell(d,i,tot):<div key={'b'+i} className={'cc blank'+((i+1)%cols===0?' er':'')+(i>=tot-cols?' eb':'')}/>})}</div>;
@@ -82,6 +83,11 @@ const Activities=()=>{
   const lrow=d=><div key={d} className="lr" data-day={d}><div className="ld">{dayLabel(t,d)}<div className="sm" style={{opacity:.7}}>{wl(d)}</div></div><div className="lz">{byDay(d).map(aCard)}<button className="ch ad" style={{alignSelf:'flex-start'}} aria-label={t('newAct')} onClick={()=>setDsh(d)}>+</button></div></div>;
   const D=Array.from({length:30},(_,k)=>k+1),a=A.find(x=>x.id===ed),lib=A.filter(x=>x.day===null);
   const setSup=(id,p)=>upd(a.id,x=>({...x,supplies:x.supplies.map(s=>s.id===id?{...s,...p}:s)}));
+  // Save anything still typed in an add box, so Done / close never drops or carries it over.
+  const addSup=()=>{const n=ns.trim();if(a&&n)upd(a.id,x=>({...x,supplies:[...x.supplies,{id:uid(),name:n,statuses:[]}]}));setNs('')};
+  const closeEd=()=>{addSup();setEd(null)};
+  const addDay=()=>{if(dsh!==null&&nd.trim())add(nd,dayKey(dsh));setNd('')};
+  const closeDay=()=>{addDay();setDsh(null)};
   return <div>
     <div className="seg" style={{marginBottom:12}}><button className={view==='cal'?'on':''} onClick={()=>setView('cal')}>{t('viewCal')}</button><button className={view==='list'?'on':''} onClick={()=>setView('list')}>{t('viewList')}</button></div>
     {view==='cal'?<div className="cal">{cell(0)}{grid}{cell(31)}</div>:<div className="card" style={{padding:'4px 16px'}}>{[0,...D,31].map(lrow)}</div>}
@@ -89,21 +95,21 @@ const Activities=()=>{
       <input className="inp" placeholder={t('newAct')} autoComplete="off" value={nl} onChange={e=>setNl(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){add(nl,null);setNl('')}}}/>
       <div className="lpl">{lib.map(x=><span key={x.id} {...drag(x)} className="ch lc hd-activities" onClick={()=>{if(!justDragged())setEd(x.id)}}>{x.name}</span>)}</div></aside>
     :<button className="lh" aria-label={t('library')} onClick={()=>setLibOpen(true)}><NavIcon m="activities" size={16}/></button>}
-    <Sheet open={!!a} title={t('editAct')} onClose={()=>setEd(null)} actions={a&&<><TwoStep className="btn" onConfirm={()=>{updateV(v=>({...v,activities:v.activities.filter(x=>x.id!==a.id)}));setEd(null)}}>{t('remove')}</TwoStep><button className="btn pri" onClick={()=>setEd(null)}>{t('done')}</button></>}>
+    <Sheet open={!!a} title={t('editAct')} onClose={closeEd} actions={a&&<><TwoStep className="btn" onConfirm={()=>{updateV(v=>({...v,activities:v.activities.filter(x=>x.id!==a.id)}));setNs('');setEd(null)}}>{t('remove')}</TwoStep><button className="btn pri" onClick={closeEd}>{t('done')}</button></>}>
       {a&&<div style={{display:'grid',gap:10}}>
         <input className="inp hd-activities" value={a.name} onChange={e=>upd(a.id,x=>({...x,name:e.target.value}))}/>
         <input className="inp hd-activities" placeholder={t('topic')} value={a.topic} onChange={e=>upd(a.id,x=>({...x,topic:e.target.value}))}/>
         <textarea className="inp hd-activities" rows="2" placeholder={t('description')} value={a.description} onChange={e=>upd(a.id,x=>({...x,description:e.target.value}))}/>
         <div className="row wrap"><DayField value={a.day} start={V.startWeekday} onChange={d=>upd(a.id,x=>({...x,day:d}))}/>{a.day!==null&&<button className="chip" onClick={()=>upd(a.id,x=>({...x,day:null}))}>{t('toLibrary')}</button>}</div>
         <span className="lbl">{t('supplies')}</span>
-        <input className="inp hd-activities" placeholder={t('addSupply')} value={ns} onChange={e=>setNs(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&ns.trim()){upd(a.id,x=>({...x,supplies:[...x.supplies,{id:uid(),name:ns.trim(),statuses:[]}]}));setNs('')}}}/>
+        <form onSubmit={e=>{e.preventDefault();addSup()}}><input className="inp hd-activities" enterKeyHint="done" placeholder={t('addSupply')} value={ns} onChange={e=>setNs(e.target.value)}/></form>
         {a.supplies.map(s=><div className="sup" key={s.id}><input className="inp hd-activities" value={s.name} onChange={e=>setSup(s.id,{name:e.target.value})}/>
           <div className="row" style={{gap:4}}>{STATUSES.map(st=><button key={st.id} className={'stb'+(s.statuses.includes(st.id)?' on':'')} style={{'--c':st.c}} aria-label={t('st.'+st.id)} onClick={()=>setSup(s.id,{statuses:s.statuses.includes(st.id)?s.statuses.filter(y=>y!==st.id):[...s.statuses,st.id]})}><Icon n={'st.'+st.id} size={14}/></button>)}
             <span style={{flex:1}}/><TwoStep className="del" onConfirm={()=>upd(a.id,x=>({...x,supplies:x.supplies.filter(y=>y.id!==s.id)}))}>×</TwoStep></div></div>)}
       </div>}</Sheet>
-    <Sheet open={dsh!==null} title={dsh===null?'':dayLabel(t,dsh)} onClose={()=>setDsh(null)} actions={<button className="btn pri" onClick={()=>setDsh(null)}>{t('done')}</button>}>
-      {dsh!==null&&<div>{byDay(dsh).map(x=><button key={x.id} className="pr" onClick={()=>{setDsh(null);setEd(x.id)}}><span className="hd-activities">{x.name}</span><span>›</span></button>)}
-        <input className="inp" placeholder={t('newAct')} style={{margin:'10px 0'}} value={nd} onChange={e=>setNd(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){add(nd,dayKey(dsh));setNd('')}}}/>
+    <Sheet open={dsh!==null} title={dsh===null?'':dayLabel(t,dsh)} onClose={closeDay} actions={<button className="btn pri" onClick={closeDay}>{t('done')}</button>}>
+      {dsh!==null&&<div>{byDay(dsh).map(x=><button key={x.id} className="pr" onClick={()=>{closeDay();setEd(x.id)}}><span className="hd-activities">{x.name}</span><span>›</span></button>)}
+        <form onSubmit={e=>{e.preventDefault();addDay()}}><input className="inp" enterKeyHint="done" placeholder={t('newAct')} style={{margin:'10px 0'}} value={nd} onChange={e=>setNd(e.target.value)}/></form>
         <div className="lbl" style={{margin:'8px 0'}}>{t('library')}</div>
         <div className="row wrap">{lib.length?lib.map(x=><button key={x.id} className="ch lc hd-activities" onClick={()=>upd(x.id,y=>({...y,day:dayKey(dsh)}))}>{x.name}</button>):<span className="mut sm">{t('emptyLib')}</span>}</div></div>}</Sheet>
   </div>;
