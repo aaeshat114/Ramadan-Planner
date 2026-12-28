@@ -1,4 +1,4 @@
-const C='r1448-p35'; // bump on each release so old caches are dropped
+const C='r1448-p36'; // bump on each release so old caches are dropped
 const SHELL=['./','index.html','styles.css','manifest.json','js/i18n.js','js/store.js','js/ui.js','js/planner.js','js/lists.js','js/app.js','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable-512.png'];
 const CDN=['https://cdn.tailwindcss.com','https://unpkg.com/react@18.3.1/umd/react.production.min.js','https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js','https://unpkg.com/@babel/standalone@7/babel.min.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all([c.addAll(SHELL),...CDN.map(u=>fetch(u,{mode:'no-cors'}).then(r=>c.put(u,r)).catch(()=>{}))])).then(()=>self.skipWaiting())));
