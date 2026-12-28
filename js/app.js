@@ -106,8 +106,8 @@ const Dialogs=({dlg,setDlg})=>{
   if(k==='clearVersion')return <Sheet open title={t('clearVersion')} onClose={close} actions={<TwoStep className="btn" onConfirm={()=>{updateV(v=>emptyVersion(v.startWeekday));close()}}>{t('clearVersion')}</TwoStep>}>{t('clearBody',{v:t('planN',{n:S.activeVersion==='v1'?1:2})})}</Sheet>;
   if(k==='restore')return <Sheet open title={t('restore')} onClose={close} actions={<TwoStep className="btn" onConfirm={()=>{restoreAll(dlg.data);close()}}>{t('restore')}</TwoStep>}>{t('restoreBody')}</Sheet>;
   const [from,to]=k==='copy12'?['v1','v2']:['v2','v1'],src=from==='v1'?v1:v2;
-  // Overlap rule: Full wins; checking both Calendar and Library becomes Full.
-  const flip=key=>setC(p=>{const n={...p,[key]:!p[key]};if(n.actCal&&n.actLib){n.actFull=true;n.actCal=n.actLib=false}if(key==='actFull'&&n.actFull)n.actCal=n.actLib=false;return n});
+  // Calendar + Library together copy the section as is. Full (everything unscheduled) is exclusive with them.
+  const flip=key=>setC(p=>{const n={...p,[key]:!p[key]};if((key==='actCal'||key==='actLib')&&n[key])n.actFull=false;if(key==='actFull'&&n.actFull)n.actCal=n.actLib=false;return n});
   const doCopy=()=>updateV(tg=>{
     const n={...tg},s=src;
     if(c.mealLib)n.mealLibrary=clone(s.mealLibrary);
@@ -121,7 +121,7 @@ const Dialogs=({dlg,setDlg})=>{
     return n},to); // dangling links are pruned automatically
   const run=()=>{doCopy();close()};
   return <Sheet open title={t(k)} onClose={close} actions={<button className="btn pri" disabled={!CATS.some(x=>c[x])} onClick={run}>{t('copy')}</button>}>
-    {CATS.map(key=>{const off=c.actFull&&(key==='actCal'||key==='actLib');return <label key={key} className="flex items-center gap-3 py-1.5" style={{opacity:off?.4:1}}><input type="checkbox" disabled={off} checked={!!c[key]||!!off} onChange={()=>flip(key)}/>{t('c.'+key)}</label>})}
+    {CATS.map(key=>{return <label key={key} className="flex items-center gap-3 py-1.5"><input type="checkbox" checked={!!c[key]} onChange={()=>flip(key)}/>{t('c.'+key)}</label>})}
     
   </Sheet>;
 };
