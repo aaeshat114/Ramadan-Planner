@@ -309,15 +309,27 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
 /* Printing */
 #printout{display:none}
-@page{size:landscape;margin:8mm}
+@page{size:landscape;margin:7mm}
 @media print{
   html,body{background:#fff!important}
-  body>*:not(#printout){display:none!important}
-  #printout{display:block;padding:10px;border-radius:14px;background:var(--bg);color:var(--text);font-size:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #printout.bw{--bg:#fff;--card:#fff;--soft:#fff;--line:#555;--text:#000}
-  #printout h1{font-size:16px;margin:0 3px 4px}
-  #printout table{width:100%;border-collapse:separate;border-spacing:3px}
-  #printout th,#printout td{border:1px solid var(--line);border-radius:8px;padding:4px 6px;text-align:left;vertical-align:top;background:var(--card);overflow-wrap:anywhere}
-  #printout th{background:var(--soft);font-weight:600}
-  #printout tr{break-inside:avoid}
+  body::before,body::after,body>*:not(#printout){display:none!important}
+  #printout{display:block;color:var(--pi);font-size:9px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pbg{position:fixed;inset:0;border:1.5px solid var(--pa);border-radius:16px;overflow:hidden}
+  .pbg svg{width:100%;height:100%;display:block}
+  .pin{position:relative;padding:5mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .pin h1,.pin h2{text-align:center;margin:0}
+  .pin h1{font:600 20px Georgia,serif}
+  .pin h2{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--pa);margin-bottom:3mm}
+  .pcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1.5mm;grid-template-rows:auto;grid-auto-rows:minmax(25mm,auto)}
+  .pcal>b{text-align:center;align-self:end}
+  .pcal>div{background:var(--pc);border:1px solid var(--pe);border-radius:8px;padding:1.5mm;break-inside:avoid;overflow-wrap:anywhere}
+  .pcal strong,.pcal em,.pcal small,.pcal span{display:block}
+  .pcal strong{color:var(--pa);margin-bottom:1px}
+  .pcal em{font-style:normal;font-weight:700;font-size:7px}
+  .pcal small{font-size:7.5px;line-height:1.25}
+  .pcal span{background:var(--pp);color:var(--pt);border:1px solid var(--pe);border-radius:99px;padding:1px 5px;margin-top:2px;text-align:center}
+  .pin table{width:100%;border-collapse:separate;border-spacing:3px}
+  .pin th,.pin td{border:1px solid var(--pe);border-radius:8px;padding:4px 6px;text-align:left;vertical-align:top;background:var(--pc);overflow-wrap:anywhere}
+  .pin th{color:var(--pa)}
+  .pin tr{break-inside:avoid}
 }
