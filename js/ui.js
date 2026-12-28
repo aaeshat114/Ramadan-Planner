@@ -1,6 +1,13 @@
 const {useState,useEffect,useMemo,useContext,createContext}=React;
 const Ctx=createContext(null);
 const useApp=()=>useContext(Ctx);
+// Like useState, but remembered on this device: where each module was left off.
+const useKept=(key,init)=>{
+  const k='r1448_view_'+key;
+  const [v,setV]=useState(()=>{try{const x=JSON.parse(localStorage.getItem(k));return x===null?init:x}catch(e){return init}});
+  useEffect(()=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},[v]);
+  return [v,setV];
+};
 const ICONS={
 today:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4',
 meals:'M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 2-3 5-3 8h3v10',

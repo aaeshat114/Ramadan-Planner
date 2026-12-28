@@ -182,7 +182,7 @@ const App=()=>{
   const store=useStore(),{S}=store;
   const t=useMemo(()=>makeT(S.lang),[S.lang]);
   const install=useInstall();
-  const [mod,setMod]=useState('today');
+  const [mod,setMod]=useKept('module','today');
   const [focus,setFocus]=useState(null); // {day} or {noteId}: set when a Today card opens a module
   const [sel,setSel]=useState({items:[],clip:null}); // selection + pending Meals paste; cleared on module change
   const go=(m,f)=>{setFocus(f||null);setSel({items:[],clip:null});setMod(m)};
@@ -200,6 +200,14 @@ const App=()=>{
     document.title=t('appTitle');
   },[S.theme,S.lang,S.handdrawnFonts]);
   const View=VIEWS[cur];
+  // Scroll position per module: restore on entering, then keep saving it.
+  React.useLayoutEffect(()=>{
+    const k='r1448_view_scroll_'+cur;
+    let y=0;try{y=+localStorage.getItem(k)||0}catch(e){}
+    window.scrollTo(0,y);
+    const f=()=>{try{localStorage.setItem(k,String(window.scrollY))}catch(e){}};
+    addEventListener('scroll',f);return()=>removeEventListener('scroll',f);
+  },[cur]);
   return <Ctx.Provider value={{...store,t,lang:S.lang,V,go,focus,sel,setSel}}>
     <div className="app"><Header install={install}/>
     <main onClick={e=>{if(e.target===e.currentTarget)setSel({items:[],clip:null})}}><section key={cur} className="scr on" id={cur}><View st={today} setSt={setToday}/></section></main></div>

@@ -6,8 +6,9 @@ const mealMove=(v,p,i,key,idx)=>{ // move a cell item or drop a library name int
 };
 const Meals=()=>{
   const {t,V,updateV,focus}=useApp();
-  const [win,setWin]=useState(focus&&focus.day!==undefined?Math.min(25,focus.day):0);
-  const [libOpen,setLibOpen]=useState(true),[shop,setShop]=useState(false),[clip,setClip]=useState(null),[pick,setPick]=useState(null),[edit,setEdit]=useState(null),[q,setQ]=useState(''),[nl,setNl]=useState(''),[w,setW]=useState(innerWidth);
+  const [win,setWin]=useKept('meal_win',0);
+  React.useLayoutEffect(()=>{if(focus&&focus.day!==undefined)setWin(Math.min(25,focus.day))},[]); // opened from Today
+  const [libOpen,setLibOpen]=useKept('meal_lib',true),[shop,setShop]=useState(false),[clip,setClip]=useState(null),[pick,setPick]=useState(null),[edit,setEdit]=useState(null),[q,setQ]=useState(''),[nl,setNl]=useState(''),[w,setW]=useState(innerWidth);
   useEffect(()=>{const f=()=>setW(innerWidth);addEventListener('resize',f);return()=>removeEventListener('resize',f)},[]);
   const tc=!libOpen||w>=760; // Adults | Kids side by side when the library is collapsed or the screen is wide
   useEffect(()=>{const el=document.getElementById('meals');if(!el)return;el.classList.toggle('lo',libOpen);el.classList.toggle('tc',tc);return()=>el.classList.remove('lo','tc')},[libOpen,tc]);
@@ -58,7 +59,7 @@ const Meals=()=>{
 };
 const Activities=()=>{
   const {t,V,updateV,focus}=useApp();
-  const [view,setView]=useState('cal'),[libOpen,setLibOpen]=useState(true),[w,setW]=useState(innerWidth),[ed,setEd]=useState(null),[dsh,setDsh]=useState(focus&&focus.day!==undefined?focus.day:null),[nl,setNl]=useState(''),[nd,setNd]=useState(''),[ns,setNs]=useState('');
+  const [view,setView]=useKept('act',  'cal'),[libOpen,setLibOpen]=useKept('act_lib',true),[w,setW]=useState(innerWidth),[ed,setEd]=useState(null),[dsh,setDsh]=useState(focus&&focus.day!==undefined?focus.day:null),[nl,setNl]=useState(''),[nd,setNd]=useState(''),[ns,setNs]=useState('');
   useEffect(()=>{const f=()=>setW(innerWidth);addEventListener('resize',f);return()=>removeEventListener('resize',f)},[]);
   useEffect(()=>{const el=document.getElementById('activities');if(!el)return;el.classList.toggle('lo',libOpen);return()=>el.classList.remove('lo')},[libOpen]);
   const A=V.activities,cols=w>=760?7:libOpen?3:5,Z='[data-day],[data-libz]';

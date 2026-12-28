@@ -1,10 +1,8 @@
 // Preplan + Notes (approved design)
-let PRE_SCROLL=0; // Preplan scroll position, kept while the app is open
 const Preplan=({st})=>{
   const {t,lang,V,updateV}=useApp();
   const [lock,setLock]=useState(()=>{try{return localStorage.getItem('r1448_pre_lock')==='1'}catch(e){return false}}); // unlocked on first open, then remembered
-  const [filter,setFilter]=useState('all');
-  useEffect(()=>{window.scrollTo(0,PRE_SCROLL);const f=()=>{PRE_SCROLL=window.scrollY};addEventListener('scroll',f);return()=>removeEventListener('scroll',f)},[]);
+  const [filter,setFilter]=useKept('pre_filter','all');
   const T=V.preplan,all=filter==='all';
   const setT=(id,p)=>updateV(v=>({...v,preplan:v.preplan.map(x=>x.id===id?{...x,...p}:x)}));
   const toggleLock=()=>{const n=!lock;setLock(n);try{localStorage.setItem('r1448_pre_lock',n?'1':'0')}catch(e){}};
@@ -41,7 +39,7 @@ const Preplan=({st})=>{
 };
 const Notes=()=>{
   const {t,V,updateV,focus}=useApp();
-  const [view,setView]=useState('pills'),[open,setOpen]=useState(focus&&focus.noteId||null);
+  const [view,setView]=useKept('notes','pills'),[open,setOpen]=useState(focus&&focus.noteId||null);
   const sorted=V.notes.map((n,k)=>({n,k})).sort((a,b)=>{const x=a.n.assignedDay==null?1e9:dayIdx(a.n.assignedDay),y=b.n.assignedDay==null?1e9:dayIdx(b.n.assignedDay);return x-y||a.k-b.k}).map(o=>o.n);
   const n=V.notes.find(x=>x.id===open);
   const upd=p=>updateV(v=>({...v,notes:v.notes.map(x=>x.id===open?{...x,...p}:x)}));
