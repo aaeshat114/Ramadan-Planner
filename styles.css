@@ -279,3 +279,30 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 /* Libraries scroll instead of squeezing their pills */
 .lpl{min-height:0;overscroll-behavior:contain}
 .lpl .ch{flex:none}
+
+/* Fluid layout for any screen size and orientation */
+#activities .cal1.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+#activities .cal1.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#activities .cal1.c7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.app{padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}
+@media(min-width:600px){
+  :root{--aw:1400px}
+  .scr:not(#meals):not(#activities){max-width:720px;margin:0 auto}
+  .days{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .sheet{max-width:560px}
+}
+@media(min-width:760px){
+  .lp{width:180px}
+  #activities.lo,#meals.lo{padding-right:172px}
+}
+@media(min-width:1100px){
+  .lp{width:220px}
+  #activities.lo,#meals.lo{padding-right:212px}
+  .scr:not(#meals):not(#activities){max-width:900px}
+}
+/* Phones held sideways: slimmer bottom bar */
+@media(orientation:landscape) and (max-height:500px){
+  .nav{padding-top:4px;padding-bottom:calc(4px + var(--sb))}
+  .nav button{padding:3px 0;gap:0}
+  .lp{bottom:calc(56px + var(--sb))}
+}
