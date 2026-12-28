@@ -168,8 +168,8 @@ const PrintPick=()=>{
     const p=document.getElementById('printout');
     if(view==='cal'){ // shrink the text until every day fits on the single page
       const full=()=>[...p.querySelectorAll('.pcal>div')].some(c=>c.scrollHeight>c.clientHeight+1);
-      let f=9;p.style.fontSize=f+'px';
-      while(f>4&&full()){f-=.5;p.style.fontSize=f+'px'}
+      let f=16;p.style.fontSize=f+'px';
+      while(f>5&&full()){f-=.5;p.style.fontSize=f+'px'}
     } else p.style.fontSize='';
     window.print();
   };
@@ -194,7 +194,7 @@ const PrintPick=()=>{
     <div className="seg" style={{marginTop:10,marginRight:8}}>{['cal','table'].map(x=><button key={x} className={view===x?'on':''} onClick={()=>setView(x)}>{t('pr.'+x)}</button>)}</div>
     <div className="seg" style={{marginTop:10}}>{['bw','theme'].map(x=><button key={x} className={style===x?'on':''} onClick={()=>setStyle(x)}>{t('pr.'+x)}</button>)}</div>
     <div className="row" style={{marginTop:8}}>{['act','meal'].map(w=><button key={w} className="btn" style={{flex:1}} onClick={()=>go(w)}>{t('pr.'+w)}</button>)}</div>
-    {what&&ReactDOM.createPortal(<div id="printout" className={view==='cal'?'one':''} style={vars}>
+    {what&&ReactDOM.createPortal(<div id="printout" className={view==='cal'?'one':''} data-th={th} style={vars}>
       <div className="pbg">{th!=='bw'&&<svg viewBox="0 0 380 286" preserveAspectRatio="none" dangerouslySetInnerHTML={{__html:art(th)}}/>}</div>
       <div className="pin"><h1>Ramadan 1448</h1><h2>{t('pr.'+what)}</h2>
       {view==='cal'?cal:what==='meal'?<table><thead><tr><th></th>{['suhoor','iftar','breakfast','lunch','dinner'].map((s,i)=><th key={s}>{t(i<2?'adults':'kids')} · {t(s)}</th>)}</tr></thead><tbody>{days.map(mealRow)}</tbody></table>
