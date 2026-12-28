@@ -375,3 +375,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .one .pcal em{font-style:normal;font-weight:700}
 .one .pcal span{background:var(--pp);color:var(--pt);border:1px solid var(--pe);text-align:center}
 .one .pcal>b{text-align:center;align-self:end}
+
+/* Cells as in the mockups */
+.one .pcal>div{display:flex;flex-direction:column}
+.one .pcal>div>*{flex:none}
+.one .pcal strong{font-size:15px;font-weight:400;line-height:1.1;margin:0 0 auto;padding:0 1mm}
+.one .pcal>div.blank{opacity:.45}
+.one h2{margin-top:2.5mm}
+
+/* Cells scale with the number of weeks (5 or 6), so every theme adapts the same way */
+.one .pcal{gap:calc(12mm / var(--rows,5))}
+.one .pcal>div{padding:calc(6mm / var(--rows,5)) 1.5mm;border-radius:calc(80px / var(--rows,5))}
+.one .pcal strong{font-size:1.15em;line-height:1}
+.one .pcal span{margin-top:calc(5px / var(--rows,5));line-height:1.15;padding:.1em .3em}
+.one .pin{padding-bottom:10mm}
