@@ -275,3 +275,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 [data-theme=midnight]{--st-buy:var(--primary)}
 [data-theme=mystic]{--st-print:var(--primary)}
 [data-theme=emerald]{--st-ready:var(--primary)}
+
+/* Libraries scroll instead of squeezing their pills */
+.lpl{min-height:0;overscroll-behavior:contain}
+.lpl .ch{flex:none}
