@@ -62,7 +62,8 @@ const Activities=()=>{
   const [view,setView]=useKept('act',  'cal'),[libOpen,setLibOpen]=useKept('act_lib',true),[w,setW]=useState(innerWidth),[ed,setEd]=useState(null),[dsh,setDsh]=useState(focus&&focus.day!==undefined?focus.day:null),[nl,setNl]=useState(''),[nd,setNd]=useState(''),[ns,setNs]=useState('');
   useEffect(()=>{const f=()=>setW(innerWidth);addEventListener('resize',f);return()=>removeEventListener('resize',f)},[]);
   useEffect(()=>{const el=document.getElementById('activities');if(!el)return;el.classList.toggle('lo',libOpen);return()=>el.classList.remove('lo')},[libOpen]);
-  const A=V.activities,cols=w>=760?7:libOpen?3:5,Z='[data-day],[data-libz]';
+  const A=V.activities,room7=Math.min(w,1400)-32-(libOpen?(w>=1100?212:w>=760?172:98):0), // width left for the calendar
+    cols=room7>=560?7:!libOpen?5:room7>=360?5:3,Z='[data-day],[data-libz]';
   const rdy=a=>a.supplies.length>0&&a.supplies.every(s=>s.statuses.includes('ready'));
   const byDay=d=>A.filter(a=>a.day!==null&&dayIdx(a.day)===d);
   const upd=(id,fn)=>updateV(v=>({...v,activities:v.activities.map(a=>a.id===id?fn(a):a)}));
@@ -76,7 +77,7 @@ const Activities=()=>{
     <span className="cn"><span>{d===0?dayLabel(t,0):d===31?t('eid'):String(d).padStart(2,'0')}</span><span className="wl">{wl(d)}</span></span>
     {list.slice(0,shown).map(a=>pill(a,lines))}{!wide&&list.length>lim&&<span className="cm">{t('moreN',{n:list.length-shown})}</span>}</div>};
   const off=cols===7?(V.startWeekday+6)%7:0,tot=Math.ceil((off+30)/cols)*cols; // 7 columns = real weeks, Monday first, Day 1 under its weekday
-  const grid=<div className={'cal1'+(cols===7?' c7':'')}>{cols===7&&WEEK_ORDER.map(k=><span className="wh" key={'h'+k}>{t('wds'+k)[0]}</span>)}
+  const grid=<div className={'cal1'+' c'+cols}>{cols===7&&WEEK_ORDER.map(k=><span className="wh" key={'h'+k}>{t('wds'+k)[0]}</span>)}
     {Array.from({length:tot},(_,i)=>{const d=i-off+1;return d>=1&&d<=30?cell(d,i,tot):<div key={'b'+i} className={'cc blank'+((i+1)%cols===0?' er':'')+(i>=tot-cols?' eb':'')}/>})}</div>;
   const aCard=a=>{const r=rdy(a),u=[...new Set(a.supplies.flatMap(s=>s.statuses))];return <div key={a.id} {...drag(a)} className={'ac'+(r?' r':'')} onClick={()=>{if(!justDragged())setEd(a.id)}}>
     <div className="row sp"><h4 className="an hd-activities">{a.name}</h4><span className="ics2">{r?<Icon n="st.ready" size={16}/>:u.map(x=><span key={x} style={{color:statusCol(x)}}><Icon n={'st.'+x} size={12}/></span>)}</span></div>
