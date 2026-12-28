@@ -1,6 +1,20 @@
 const {useState,useEffect,useMemo,useContext,createContext}=React;
 const Ctx=createContext(null);
 const useApp=()=>useContext(Ctx);
+// Screen orientation. 'system' releases any lock, so the device's own rotation setting decides.
+const applyOrient=async o=>{
+  const so=screen.orientation;
+  if(o==='system'){try{so.unlock()}catch(e){}return true}
+  try{await so.lock(o+'-primary');return true}catch(e){return false}
+};
+try{applyOrient(JSON.parse(localStorage.getItem('r1448_view_orient'))||'system')}catch(e){}
+const OrientPick=()=>{
+  const {t}=useApp();
+  const [o,setO]=useKept('orient','system'),[fail,setFail]=useState(false);
+  const pick=async x=>{setO(x);setFail(!await applyOrient(x))};
+  return <><div className="seg" style={{marginTop:10}}>{['system','portrait','landscape'].map(x=><button key={x} className={o===x?'on':''} onClick={()=>pick(x)}>{t('or.'+x)}</button>)}</div>
+    {fail&&<p className="mut sm">{t('orFail')}</p>}</>;
+};
 // Like useState, but remembered on this device: where each module was left off.
 const useKept=(key,init)=>{
   const k='r1448_view_'+key;

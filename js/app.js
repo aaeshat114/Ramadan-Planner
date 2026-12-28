@@ -152,6 +152,7 @@ const Settings=()=>{
   const act=S.activeVersion==='v1'?v1:v2;
   return <div>
     {cat('ap',t('appearance'),`${t('theme.'+S.theme)} · ${S.lang.toUpperCase()}`,<>
+      {sub(t('orientation'),<OrientPick/>)}
       {sub(t('theme'),<div className="g7" style={{marginTop:10,...(themes.length>7&&{gridTemplateColumns:'repeat(8,minmax(0,1fr))',gap:4})}}>{themes.map(h=><button key={h.id} className={'tile'+(S.theme===h.id?' on':'')} aria-label={t('theme.'+h.id)} onClick={()=>setS({theme:h.id})}><ThemeIcon t={h.id}/></button>)}</div>)}
       {!pm&&sub(t('themeCode'),<form className="row" style={{marginTop:8}} onSubmit={redeem}><input className="inp" style={{flex:1,minWidth:0,width:'100%'}} value={code} onChange={e=>{setCode(e.target.value);setBadCode(false)}} aria-label={t('themeCode')} autoCapitalize="none" autoComplete="off" autoCorrect="off" spellCheck={false}/><button className="btn" style={{flex:'none',width:'auto'}}>{t('unlock')}</button></form>)}
       {!pm&&badCode&&<p className="sm mut" role="alert">{t('badCode')}</p>}

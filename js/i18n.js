@@ -68,3 +68,6 @@ copy12:'Kopírovat Plán 1 → Plán 2',copy21:'Kopírovat Plán 2 → Plán 1',
 
 Object.assign(LOCALES.en,{'theme.promuslimky':'ProMuslimky',themeCode:'Theme code',unlock:'Unlock',badCode:'That code didn’t work. Check the spelling and try again.'});
 Object.assign(LOCALES.cz,{'theme.promuslimky':'ProMuslimky',themeCode:'Kód motivu',unlock:'Odemknout',badCode:'Tento kód nefunguje. Zkontrolujte pravopis a zkuste to znovu.'});
+
+Object.assign(LOCALES.en,{orientation:'Orientation','or.system':'System','or.portrait':'Portrait','or.landscape':'Landscape',orFail:'This device or browser doesn’t let the app lock rotation, so it follows the system.'});
+Object.assign(LOCALES.cz,{orientation:'Orientace','or.system':'Systém','or.portrait':'Na výšku','or.landscape':'Na šířku',orFail:'Toto zařízení nebo prohlížeč nedovolí aplikaci zamknout otáčení, takže se řídí systémem.'});
