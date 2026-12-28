@@ -73,3 +73,5 @@ Object.assign(LOCALES.en,{orientation:'Orientation','or.system':'System','or.por
 Object.assign(LOCALES.cz,{orientation:'Orientace','or.system':'Systém','or.portrait':'Na výšku','or.landscape':'Na šířku',orFail:'Toto zařízení nebo prohlížeč nedovolí aplikaci zamknout otáčení, takže se řídí systémem.'});
 Object.assign(LOCALES.en,{'pr.title':'Print','pr.bw':'Black & white','pr.theme':'Theme colors','pr.act':'Activities','pr.meal':'Meal planner','pr.day':'Day','pr.name':'Activity','pr.supplies':'Supplies'});
 Object.assign(LOCALES.cz,{'pr.title':'Tisk','pr.bw':'Černobíle','pr.theme':'Barvy motivu','pr.act':'Aktivity','pr.meal':'Jídelníček','pr.day':'Den','pr.name':'Aktivita','pr.supplies':'Potřeby'});
+Object.assign(LOCALES.en,{'pr.cal':'Calendar','pr.table':'Table'});
+Object.assign(LOCALES.cz,{'pr.cal':'Kalendář','pr.table':'Tabulka'});

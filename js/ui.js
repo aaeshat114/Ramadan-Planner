@@ -136,10 +136,33 @@ const holdDrag=(e,label,onDrop,zoneSel)=>{
   if(!mouse)timer=setTimeout(begin,260);
 };
 
+// Print art per theme. Palette: ink, accent, cell, cell edge, pill, pill text.
+const PAL={bw:'#000 #000 #fff #555 #fff #000',sage:'#4a5750 #7c9082 #fff #c5cfc6 #e1e7e1 #4a5750',desert:'#4e3a26 #a8794a #fffaf0 #d8c5a3 #eadfcb #4e3a26',fajr:'#2f3470 #5560c0 #ffffffcc #fff #e6e4f4 #2f3470',sunset:'#5a2a36 #b5501a #fff7ead9 #fff7ea #f9e2c4 #5a2a36',promuslimky:'#341978 #5f3fa2 #fffffff0 #ddd0ef #e9bbfe #341978',midnight:'#ffffff #ffb48a #0b2a52 #2a4a75 #ffb48a #051d3b',mystic:'#f7ecf8 #f2c14e #2c2058f2 #5a4690 #f2c14e #1f1448',emerald:'#eaf3ea #b9cfa3 #2a5045f5 #b9cfa38c #cfe2bb #0f2622'};
+const art=th=>{
+  const bg=c=>'<linearGradient id="pbg" x1="0" y1="0" x2="0" y2="1">'+c.map((x,i)=>'<stop offset="'+i/(c.length-1)+'" stop-color="'+x+'"/>').join('')+'</linearGradient><rect width="380" height="286" fill="url(#pbg)"/>';
+  const glow=(id,c,o)=>'<radialGradient id="'+id+'"><stop offset="0" stop-color="'+c+'" stop-opacity="'+o+'"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>';
+  const oval=(x,y,rx,ry,f,o=1)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" opacity="'+o+'"/>';
+  const dots=(c,l)=>l.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>').join('');
+  const stars=[[30,30,1.5],[72,20,.9],[104,44,1.2],[131,17,.8],[248,24,1.4],[284,46,.9],[50,50,.8],[315,20,1]];
+  const moon=(x,y,c)=>'<path transform="translate('+x+' '+y+')" d="M0 0a10 10 0 1 0 10 14a8 8 0 0 1-10-14z" fill="'+c+'"/>';
+  const leaf='<g id="plf" fill="#7c9082"><path d="M0 0Q22 3 34 20" fill="none" stroke="#7c9082"/><path d="M8 2q5-9 13-6q-4 9-13 6zM18 7q-2 10-11 11q0-10 11-11zM26 12q9-5 14 1q-7 7-14-1z"/></g>';
+  const arch='M70 286V100C70 62 140 40 190 6C240 40 310 62 310 100V286Z';
+  return {
+    sage:()=>bg(['#f0f3f0','#f0f3f0'])+leaf.replace('<g id="plf"','<g transform="translate(19 21)"')+'<g transform="translate(361 265) rotate(180)">'+leaf+'</g>'+moon(135,20,'#7c9082'),
+    desert:()=>bg(['#f6efe1','#f6efe1'])+'<path d="M0 262Q70 244 140 262T260 258T380 250V286H0Z" fill="#e3cfa9"/><path d="M0 274Q90 260 180 273T380 266V286H0Z" fill="#cfa977"/><path d="M120 56V34Q125 16 190 11Q255 16 260 34V56" fill="none" stroke="#a8794a"/>'+['40 32','332 32','22 16','312 16'].map(p=>'<path transform="translate('+p+')" d="M0-6L1.5-1.5L6 0L1.5 1.5L0 6L-1.5 1.5L-6 0L-1.5-1.5Z" fill="#a8794a"/>').join(''),
+    fajr:()=>bg(['#b4c2f0','#d3d2ee','#e9dcee','#f8d4c8'])+glow('pg','#ffcdb0',.95)+oval(190,286,230,130,'url(#pg)')+dots('#fff',stars),
+    sunset:()=>bg(['#e8b9ae','#f2c4a4','#f8d59a','#f7d586'])+glow('pg','#ffe9a6',1)+'<linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27c" stop-opacity="0"/></linearGradient><path d="'+arch+'" fill="url(#pa)"/>'+oval(260,286,180,70,'url(#pg)')+oval(45,34,26,26,'url(#pg)')+moon(45,23,'#fffaf0'),
+    promuslimky:()=>bg(['#f9eaff','#f9eaff'])+'<circle r="56" fill="#9e88c0"/><circle cx="380" cy="100" r="34" fill="#9e88c0" opacity=".55"/><circle cy="286" r="78" fill="#e9bbfe"/>',
+    midnight:()=>bg(['#021730','#05204a','#072a58'])+[[58,.08],[40,.13],[24,.4]].map(([r,o])=>'<circle cx="355" cy="14" r="'+r+'" fill="#fff" opacity="'+o+'"/>').join('')+dots('#fff',stars),
+    mystic:()=>bg(['#150d36','#26164f','#40226a'])+glow('pg','#ffc95a',.65)+oval(42,38,28,30,'url(#pg)')+'<path d="M42 9V23M36 28Q42 19 48 28ZM36 28L33 38L37 49H47L51 38L48 28M42 28V49M39 52H45" fill="none" stroke="#f2c14e"/><circle cx="345" cy="30" r="11" fill="#f6e7b4"/><circle cx="340" cy="26" r="10" fill="#1a103f"/>'+dots('#ffffffbb',stars.slice(1,5)),
+    emerald:()=>bg(['#2b4b46','#183430','#0b1f1b'])+glow('pg','#d2ebe4',.3)+'<filter id="pb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter><path filter="url(#pb)" fill="#ffecaa" fill-opacity=".08" d="M80-20H110L40 190H0ZM180-20H225L140 210H95ZM290-20H310L245 180H215Z"/>'+[[90,55,200,30,1],[300,150,210,34,.6],[70,245,200,42,.7],[300,282,190,36,1]].map(a=>oval(a[0],a[1],a[2],a[3],'url(#pg)',a[4])).join('')
+  }[th]();
+};
+
 // Printable sheets: rendered outside the app and shown only on paper.
 const PrintPick=()=>{
   const {t,V}=useApp();
-  const [style,setStyle]=useKept('print','bw'),[what,setWhat]=useState(null);
+  const [style,setStyle]=useKept('print','bw'),[what,setWhat]=useState(null),[view,setView]=useKept('print_view','cal');
   const go=w=>{ReactDOM.flushSync(()=>setWhat(w));window.print()};
   const days=Array.from({length:V.mealsCalendar.length},(_,i)=>i);
   const acts=i=>V.activities.filter(a=>a.day!==null&&dayIdx(a.day)===i);
@@ -150,15 +173,25 @@ const PrintPick=()=>{
     :L.adult.length>2?<><td colSpan="2">{labelled(i,'adult',L.adult)}</td><td colSpan="3">{labelled(i,'kids',L.kids)}</td></>
     :[...L.adult.map(s=>'adult.'+s),...L.kids.map(s=>'kids.'+s)].map(k=><td key={k}>{meals(i,k)}</td>)}</tr>};
   const actRows=[...days.flatMap(i=>acts(i).map(a=>[dayLabel(t,i),a])),...V.activities.filter(a=>a.day===null).map(a=>[t('library'),a])];
+  const th=style==='bw'?'bw':(PAL[document.documentElement.dataset.theme]?document.documentElement.dataset.theme:'sage');
+  const vars=Object.fromEntries(PAL[th].split(' ').map((c,i)=>[['--pi','--pa','--pc','--pe','--pp','--pt'][i],c]));
+  const first=((V.startWeekday+6)%7+6)%7; // Monday-first column of Day 0
+  const cal=<div className="pcal">{WEEK_ORDER.map(k=><b key={k}>{t('wds'+k)}</b>)}
+    {Array.from({length:first},(_,i)=><i key={'b'+i}/>)}
+    {days.map(i=><div key={i}><strong>{dayLabel(t,i)}</strong>
+      {what==='act'?acts(i).map(a=><span key={a.id}>{a.name}</span>)
+      :Object.entries(SLOT_LAYOUT(i)).map(([g,ks])=>ks.some(s=>meals(i,g+'.'+s))&&<React.Fragment key={g}>{g!=='shared'&&<em>{t(g==='adult'?'adults':'kids')}</em>}{ks.map(s=>meals(i,g+'.'+s)&&<small key={s}><b>{t(s)}:</b> {meals(i,g+'.'+s)}</small>)}</React.Fragment>)}</div>)}</div>;
   return <>
+    <div className="seg" style={{marginTop:10,marginRight:8}}>{['cal','table'].map(x=><button key={x} className={view===x?'on':''} onClick={()=>setView(x)}>{t('pr.'+x)}</button>)}</div>
     <div className="seg" style={{marginTop:10}}>{['bw','theme'].map(x=><button key={x} className={style===x?'on':''} onClick={()=>setStyle(x)}>{t('pr.'+x)}</button>)}</div>
     <div className="row" style={{marginTop:8}}>{['act','meal'].map(w=><button key={w} className="btn" style={{flex:1}} onClick={()=>go(w)}>{t('pr.'+w)}</button>)}</div>
-    {what&&ReactDOM.createPortal(<div id="printout" className={style}>
-      <h1>{t('pr.'+what)}</h1>
-      {what==='meal'?<table><thead><tr><th></th>{['suhoor','iftar','breakfast','lunch','dinner'].map((s,i)=><th key={s}>{t(i<2?'adults':'kids')} · {t(s)}</th>)}</tr></thead><tbody>{days.map(mealRow)}</tbody></table>
+    {what&&ReactDOM.createPortal(<div id="printout" style={vars}>
+      <div className="pbg">{th!=='bw'&&<svg viewBox="0 0 380 286" preserveAspectRatio="none" dangerouslySetInnerHTML={{__html:art(th)}}/>}</div>
+      <div className="pin"><h1>Ramadan 1448</h1><h2>{t('pr.'+what)}</h2>
+      {view==='cal'?cal:what==='meal'?<table><thead><tr><th></th>{['suhoor','iftar','breakfast','lunch','dinner'].map((s,i)=><th key={s}>{t(i<2?'adults':'kids')} · {t(s)}</th>)}</tr></thead><tbody>{days.map(mealRow)}</tbody></table>
       :<table><thead><tr>{['pr.day','pr.name','topic','pr.supplies'].map(k=><th key={k}>{t(k)}</th>)}</tr></thead>
         <tbody>{actRows.map(([d,a])=><tr key={a.id}><th>{d}</th><td>{a.name}</td><td>{a.topic}</td>
           <td>{a.supplies.map(s=><div key={s.id}>{s.name}{s.statuses.length>0&&' ('+s.statuses.map(x=>t('st.'+x)).join(', ')+')'}</div>)}</td></tr>)}</tbody></table>}
-    </div>,document.body)}
+    </div></div>,document.body)}
   </>;
 };
