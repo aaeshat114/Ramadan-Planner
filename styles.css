@@ -306,3 +306,18 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   .nav button{padding:3px 0;gap:0}
   .lp{bottom:calc(56px + var(--sb))}
 }
+
+/* Printing */
+#printout{display:none}
+@page{size:landscape;margin:8mm}
+@media print{
+  html,body{background:#fff!important}
+  body>*:not(#printout){display:none!important}
+  #printout{display:block;padding:10px;border-radius:14px;background:var(--bg);color:var(--text);font-size:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printout.bw{--bg:#fff;--card:#fff;--soft:#fff;--line:#555;--text:#000}
+  #printout h1{font-size:16px;margin:0 3px 4px}
+  #printout table{width:100%;border-collapse:separate;border-spacing:3px}
+  #printout th,#printout td{border:1px solid var(--line);border-radius:8px;padding:4px 6px;text-align:left;vertical-align:top;background:var(--card);overflow-wrap:anywhere}
+  #printout th{background:var(--soft);font-weight:600}
+  #printout tr{break-inside:avoid}
+}
