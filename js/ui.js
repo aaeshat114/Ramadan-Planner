@@ -143,7 +143,7 @@ const art=th=>{
   const glow=(id,c,o)=>'<radialGradient id="'+id+'"><stop offset="0" stop-color="'+c+'" stop-opacity="'+o+'"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>';
   const oval=(x,y,rx,ry,f,o=1)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" opacity="'+o+'"/>';
   const dots=(c,l)=>l.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>').join('');
-  const stars=[[30,30,1.5],[72,20,.9],[104,44,1.2],[131,17,.8],[248,24,1.4],[284,46,.9],[50,50,.8],[315,20,1]];
+  const stars=[[22,18,1.5],[72,20,.9],[104,44,1.2],[131,17,.8],[248,24,1.4],[284,46,.9],[50,50,.8],[315,20,1]];
   const moon=(x,y,c)=>'<path transform="translate('+x+' '+y+')" d="M0 0a10 10 0 1 0 10 14a8 8 0 0 1-10-14z" fill="'+c+'"/>';
   const leaf='<g id="plf" fill="#7c9082"><path d="M0 0Q22 3 34 20" fill="none" stroke="#7c9082"/><path d="M8 2q5-9 13-6q-4 9-13 6zM18 7q-2 10-11 11q0-10 11-11zM26 12q9-5 14 1q-7 7-14-1z"/></g>';
   const arch='M70 286V100C70 62 140 40 190 6C240 40 310 62 310 100V286Z';
