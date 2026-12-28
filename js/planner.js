@@ -83,6 +83,7 @@ const Activities=()=>{
     {a.supplies.length>0&&<div style={{marginTop:8,display:'flex',flexWrap:'wrap',gap:6}}>{a.supplies.map(s=>{const c=s.statuses.length?statusCol(s.statuses[0]):'var(--muted)';return <span key={s.id} className="pill hd-activities" style={r?{}:{borderColor:`color-mix(in srgb,${c} 35%,transparent)`,color:c}}>{s.name}</span>})}</div>}</div>};
   const lrow=d=><div key={d} className="lr" data-day={d}><div className="ld">{dayLabel(t,d)}<div className="sm" style={{opacity:.7}}>{wl(d)}</div></div><div className="lz">{byDay(d).map(aCard)}<button className="ch ad" style={{alignSelf:'flex-start'}} aria-label={t('newAct')} onClick={()=>setDsh(d)}>+</button></div></div>;
   const D=Array.from({length:30},(_,k)=>k+1),a=A.find(x=>x.id===ed),lib=A.filter(x=>x.day===null);
+  const topics=[...new Set(A.map(x=>(x.topic||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
   const setSup=(id,p)=>upd(a.id,x=>({...x,supplies:x.supplies.map(s=>s.id===id?{...s,...p}:s)}));
   // Save anything still typed in an add box, so Done / close never drops or carries it over.
   const addSup=()=>{const n=ns.trim();if(a&&n)upd(a.id,x=>({...x,supplies:[...x.supplies,{id:uid(),name:n,statuses:[]}]}));setNs('')};
@@ -99,7 +100,11 @@ const Activities=()=>{
     <Sheet open={!!a} title={t('editAct')} onClose={closeEd} actions={a&&<><TwoStep className="btn" onConfirm={()=>{updateV(v=>({...v,activities:v.activities.filter(x=>x.id!==a.id)}));setNs('');setEd(null)}}>{t('remove')}</TwoStep><button className="btn pri" onClick={closeEd}>{t('done')}</button></>}>
       {a&&<div style={{display:'grid',gap:10}}>
         <input className="inp hd-activities" value={a.name} onChange={e=>upd(a.id,x=>({...x,name:e.target.value}))}/>
-        <input className="inp hd-activities" placeholder={t('topic')} value={a.topic} onChange={e=>upd(a.id,x=>({...x,topic:e.target.value}))}/>
+        <div style={{display:'flex',gap:8}}>
+          <input className="inp hd-activities" style={{flex:1,minWidth:0}} placeholder={t('topic')} value={a.topic} onChange={e=>upd(a.id,x=>({...x,topic:e.target.value}))}/>
+          {topics.length>0&&<select className="inp hd-activities" aria-label={t('topic')} style={{width:46,flex:'none',padding:0,textAlign:'center',textAlignLast:'center',appearance:'none',WebkitAppearance:'none'}} value="" onChange={e=>{const v=e.target.value;upd(a.id,x=>({...x,topic:v}))}}>
+            <option value="" disabled hidden>▾</option>{topics.map(x=><option key={x} value={x}>{x}</option>)}</select>}
+        </div>
         <textarea className="inp hd-activities" rows="2" placeholder={t('description')} value={a.description} onChange={e=>upd(a.id,x=>({...x,description:e.target.value}))}/>
         <div className="row wrap"><DayField value={a.day} start={V.startWeekday} onChange={d=>upd(a.id,x=>({...x,day:d}))}/>{a.day!==null&&<button className="chip" onClick={()=>upd(a.id,x=>({...x,day:null}))}>{t('toLibrary')}</button>}</div>
         <span className="lbl">{t('supplies')}</span>
