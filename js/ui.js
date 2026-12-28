@@ -163,7 +163,16 @@ const art=th=>{
 const PrintPick=()=>{
   const {t,V}=useApp();
   const [style,setStyle]=useKept('print','bw'),[what,setWhat]=useState(null),[view,setView]=useKept('print_view','cal');
-  const go=w=>{ReactDOM.flushSync(()=>setWhat(w));window.print()};
+  const go=w=>{
+    ReactDOM.flushSync(()=>setWhat(w));
+    const p=document.getElementById('printout');
+    if(view==='cal'){ // shrink the text until every day fits on the single page
+      const full=()=>[...p.querySelectorAll('.pcal>div')].some(c=>c.scrollHeight>c.clientHeight+1);
+      let f=9;p.style.fontSize=f+'px';
+      while(f>4&&full()){f-=.5;p.style.fontSize=f+'px'}
+    } else p.style.fontSize='';
+    window.print();
+  };
   const days=Array.from({length:V.mealsCalendar.length},(_,i)=>i);
   const acts=i=>V.activities.filter(a=>a.day!==null&&dayIdx(a.day)===i);
   const meals=(i,k)=>(V.mealsCalendar[i].slots[k]||[]).map(x=>x.text).join(', ');
@@ -185,7 +194,7 @@ const PrintPick=()=>{
     <div className="seg" style={{marginTop:10,marginRight:8}}>{['cal','table'].map(x=><button key={x} className={view===x?'on':''} onClick={()=>setView(x)}>{t('pr.'+x)}</button>)}</div>
     <div className="seg" style={{marginTop:10}}>{['bw','theme'].map(x=><button key={x} className={style===x?'on':''} onClick={()=>setStyle(x)}>{t('pr.'+x)}</button>)}</div>
     <div className="row" style={{marginTop:8}}>{['act','meal'].map(w=><button key={w} className="btn" style={{flex:1}} onClick={()=>go(w)}>{t('pr.'+w)}</button>)}</div>
-    {what&&ReactDOM.createPortal(<div id="printout" style={vars}>
+    {what&&ReactDOM.createPortal(<div id="printout" className={view==='cal'?'one':''} style={vars}>
       <div className="pbg">{th!=='bw'&&<svg viewBox="0 0 380 286" preserveAspectRatio="none" dangerouslySetInnerHTML={{__html:art(th)}}/>}</div>
       <div className="pin"><h1>Ramadan 1448</h1><h2>{t('pr.'+what)}</h2>
       {view==='cal'?cal:what==='meal'?<table><thead><tr><th></th>{['suhoor','iftar','breakfast','lunch','dinner'].map((s,i)=><th key={s}>{t(i<2?'adults':'kids')} · {t(s)}</th>)}</tr></thead><tbody>{days.map(mealRow)}</tbody></table>
