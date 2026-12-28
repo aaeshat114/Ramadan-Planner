@@ -351,3 +351,27 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   #printout.one{position:relative;left:0;margin:0 auto!important}
   #printout.one .pbg{position:absolute}
 }
+
+/* Calendar proportions and frames as in the mockups */
+.one .pbg{border:0;border-radius:18px}
+.one .pbg::after{content:'';position:absolute;inset:6mm;border:2px solid var(--pa);border-radius:28px}
+.one .pbg::before{content:'';position:absolute;inset:8.5mm;border-radius:22px;z-index:1}
+#printout.one[data-th=sage] .pbg::before{border:1px solid var(--pa)}
+#printout.one[data-th=desert] .pbg::before{border:1.5px dashed var(--pa)}
+#printout.one[data-th=fajr] .pbg::after{border-color:#fff}
+#printout.one[data-th=sunset] .pbg::after{border-color:#fff7ea}
+.one .pin{padding:11mm 13mm 12mm}
+.one h1{font:400 42px/1.1 Georgia,serif}
+.one h2{font-size:15px;letter-spacing:7px;margin:1mm 0 4mm}
+.one .pcal{gap:2.5mm}
+.one .pcal>b{font-size:19px;font-weight:400;padding-bottom:1mm}
+.one .pcal>div{border-radius:16px;padding:1.5mm 2mm}
+.one .pcal span{border-radius:1.1em;padding:.15em .4em}
+/* Apply cell styling on screen too, so the fit is measured on what actually prints */
+#printout.one{color:var(--pi)}
+.one .pcal>div{background:var(--pc);border:1px solid var(--pe)}
+.one .pcal strong,.one .pcal em,.one .pcal small,.one .pcal span{display:block}
+.one .pcal strong{color:var(--pa);margin-bottom:1px}
+.one .pcal em{font-style:normal;font-weight:700}
+.one .pcal span{background:var(--pp);color:var(--pt);border:1px solid var(--pe);text-align:center}
+.one .pcal>b{text-align:center;align-self:end}
