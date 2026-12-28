@@ -135,3 +135,30 @@ const holdDrag=(e,label,onDrop,zoneSel)=>{
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('touchmove',tm,{passive:false});
   if(!mouse)timer=setTimeout(begin,260);
 };
+
+// Printable sheets: rendered outside the app and shown only on paper.
+const PrintPick=()=>{
+  const {t,V}=useApp();
+  const [style,setStyle]=useKept('print','bw'),[what,setWhat]=useState(null);
+  const go=w=>{ReactDOM.flushSync(()=>setWhat(w));window.print()};
+  const days=Array.from({length:V.mealsCalendar.length},(_,i)=>i);
+  const acts=i=>V.activities.filter(a=>a.day!==null&&dayIdx(a.day)===i);
+  const meals=(i,k)=>(V.mealsCalendar[i].slots[k]||[]).map(x=>x.text).join(', ');
+  const labelled=(i,g,ks)=>ks.map(s=><div key={s}><b>{t(s)}: </b>{meals(i,g+'.'+s)}</div>);
+  const mealRow=i=>{const L=SLOT_LAYOUT(i);return <tr key={i}><th>{dayLabel(t,i)}</th>
+    {L.shared?<td colSpan="5">{labelled(i,'shared',L.shared)}</td>
+    :L.adult.length>2?<><td colSpan="2">{labelled(i,'adult',L.adult)}</td><td colSpan="3">{labelled(i,'kids',L.kids)}</td></>
+    :[...L.adult.map(s=>'adult.'+s),...L.kids.map(s=>'kids.'+s)].map(k=><td key={k}>{meals(i,k)}</td>)}</tr>};
+  const actRows=[...days.flatMap(i=>acts(i).map(a=>[dayLabel(t,i),a])),...V.activities.filter(a=>a.day===null).map(a=>[t('library'),a])];
+  return <>
+    <div className="seg" style={{marginTop:10}}>{['bw','theme'].map(x=><button key={x} className={style===x?'on':''} onClick={()=>setStyle(x)}>{t('pr.'+x)}</button>)}</div>
+    <div className="row" style={{marginTop:8}}>{['act','meal'].map(w=><button key={w} className="btn" style={{flex:1}} onClick={()=>go(w)}>{t('pr.'+w)}</button>)}</div>
+    {what&&ReactDOM.createPortal(<div id="printout" className={style}>
+      <h1>{t('pr.'+what)}</h1>
+      {what==='meal'?<table><thead><tr><th></th>{['suhoor','iftar','breakfast','lunch','dinner'].map((s,i)=><th key={s}>{t(i<2?'adults':'kids')} · {t(s)}</th>)}</tr></thead><tbody>{days.map(mealRow)}</tbody></table>
+      :<table><thead><tr>{['pr.day','pr.name','topic','pr.supplies'].map(k=><th key={k}>{t(k)}</th>)}</tr></thead>
+        <tbody>{actRows.map(([d,a])=><tr key={a.id}><th>{d}</th><td>{a.name}</td><td>{a.topic}</td>
+          <td>{a.supplies.map(s=><div key={s.id}>{s.name}{s.statuses.length>0&&' ('+s.statuses.map(x=>t('st.'+x)).join(', ')+')'}</div>)}</td></tr>)}</tbody></table>}
+    </div>,document.body)}
+  </>;
+};

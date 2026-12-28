@@ -166,6 +166,7 @@ const Settings=()=>{
       {sub(t('plansLabel'),<>{['copy12','copy21','clearVersion'].map(k=><button key={k} className="btn" style={{width:'100%',marginTop:8}} onClick={()=>setDlg({k})}>{t(k)}</button>)}</>)}</>)}
     {cat('bk',t('backup'),t(S.cloud.binId?'cloudSet':'cloudNotSet'),<>
       {hint(t('introBackup'))}
+      {sub(t('pr.title'),<PrintPick/>)}
       {sub(t('backupFile'),<div className="row" style={{marginTop:8}}><button className="btn" style={{flex:1}} onClick={download}>{t('saveDevice')}</button><button className="btn" style={{flex:1}} onClick={()=>document.getElementById('bk').click()}>{t('restoreFile')}</button><input id="bk" type="file" accept=".json,application/json" className="hidden" onChange={upload}/></div>)}
       {sub(t('onlineBackup'),<>
         <input className="inp" style={{marginTop:8}} placeholder={t('binId')} value={S.cloud.binId} onChange={e=>cloud('binId',e.target.value)} autoComplete="off"/>
