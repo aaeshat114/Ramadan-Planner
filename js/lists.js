@@ -4,6 +4,12 @@ const Preplan=({st})=>{
   const [lock,setLock]=useState(()=>{try{return localStorage.getItem('r1448_pre_lock')==='1'}catch(e){return false}}); // unlocked on first open, then remembered
   const [filter,setFilter]=useKept('pre_filter','all');
   const T=V.preplan,all=filter==='all';
+  // The filter bar sticks just under the app title, whose height varies by theme.
+  React.useLayoutEffect(()=>{
+    const h=document.querySelector('.hdr');if(!h)return;
+    const f=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');
+    f();addEventListener('resize',f);return()=>removeEventListener('resize',f);
+  });
   const setT=(id,p)=>updateV(v=>({...v,preplan:v.preplan.map(x=>x.id===id?{...x,...p}:x)}));
   const toggleLock=()=>{const n=!lock;setLock(n);try{localStorage.setItem('r1448_pre_lock',n?'1':'0')}catch(e){}};
   // Drag by the grip (hold ~0.25 s on touch, just drag with a mouse): the task floats and the ones between it and the target slide one place.
@@ -17,7 +23,7 @@ const Preplan=({st})=>{
       pi.forEach((el,i)=>{if(i!==a)el.style.transform=(a<tg&&i>a&&i<=tg)?`translateY(${cy[i-1]-cy[i]}px)`:(a>tg&&i<a&&i>=tg)?`translateY(${cy[i+1]-cy[i]}px)`:''})};
     const end=()=>{clearTimeout(timer);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('touchmove',tm)};
     const mv=ev=>{if(!on){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<=8)return;if(mouse)begin();else{end();return}}
-      if(ev.clientY<130)scrollBy(0,-14);else if(innerHeight-ev.clientY<110)scrollBy(0,14);place(ev)};
+      if(ev.clientY<190)scrollBy(0,-14);else if(innerHeight-ev.clientY<110)scrollBy(0,14);place(ev)};
     const up=ev=>{const was=on,to=tg;end();if(was){pi.forEach(el=>{el.style.transform='';el.classList.remove('lift')});if(ev.type==='pointerup'&&to!==a)updateV(v=>{const p=[...v.preplan],[m]=p.splice(a,1);p.splice(to,0,m);return{...v,preplan:p}})}};
     addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('touchmove',tm,{passive:false});
     if(!mouse)timer=setTimeout(begin,260);
@@ -31,8 +37,7 @@ const Preplan=({st})=>{
   for(let k=0;k<60;k+=7){const b=T.slice(k,k+7).map((x,j)=>[x,k+j]).filter(([x])=>all||x.task.trim());if(!b.length)continue;const w=Math.ceil((60-k)/7);
     body.push(<div className="wk2" key={'w'+k}><span>{w>1?t('weeksToGo',{n:w}):t('finalWeek')}</span><i></i></div>);b.forEach(([x,i])=>body.push(row(x,i)))}
   return <div>
-    <div className="row sp" style={{marginBottom:4}}><h2 className="cd">{t(pk(lang,st.n,'dtr'),{n:st.n})}</h2><button className="tile" style={{width:48}} aria-label={t(lock?'unlock':'lock')} onClick={toggleLock}><Icon n={lock?'lock':'unlock'}/></button></div>
-    <div className="row sp" style={{margin:'12px 0'}}><div className="seg"><button className={all?'on':''} onClick={()=>setFilter('all')}>{t('allDays')}</button><button className={all?'':'on'} onClick={()=>setFilter('planned')}>{t('withTasks')}</button></div></div>
+    <div className="pre-bar row sp"><div className="seg"><button className={all?'on':''} onClick={()=>setFilter('all')}>{t('allDays')}</button><button className={all?'':'on'} onClick={()=>setFilter('planned')}>{t('withTasks')}</button></div><button className="tile" style={{width:48}} aria-label={t(lock?'unlock':'lock')} onClick={toggleLock}><Icon n={lock?'lock':'unlock'}/></button></div>
     <div id="pl">{body.length?body:<p className="mut" style={{textAlign:'center',padding:'20px 0'}}>{t('noTasksYet')}</p>}</div>
     {!lock&&all&&<p className="mut sm" style={{textAlign:'center',margin:'14px 0 0'}}>{t('dragHint')}</p>}
   </div>;
