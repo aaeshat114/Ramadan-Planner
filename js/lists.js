@@ -12,6 +12,14 @@ const Preplan=({st})=>{
   });
   const setT=(id,p)=>updateV(v=>({...v,preplan:v.preplan.map(x=>x.id===id?{...x,...p}:x)}));
   const toggleLock=()=>{const n=!lock;setLock(n);try{localStorage.setItem('r1448_pre_lock',n?'1':'0')}catch(e){}};
+  // Hide whatever has scrolled up under the sticky bar, so the normal background shows there.
+  React.useLayoutEffect(()=>{
+    const f=()=>{const l=document.getElementById('pl'),b=document.querySelector('.pre-bar');if(!l||!b)return;
+      const y=Math.max(0,b.getBoundingClientRect().bottom-l.getBoundingClientRect().top);
+      l.style.clipPath=y?`inset(${y}px -24px -40px -24px)`:''};
+    f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f);
+    return()=>{removeEventListener('scroll',f);removeEventListener('resize',f)};
+  });
   // Drag by the grip (hold ~0.25 s on touch, just drag with a mouse): the task floats and the ones between it and the target slide one place.
   const grip=e=>{
     const pill=e.currentTarget.closest('.pr2'),rows=[...document.querySelectorAll('#pl .pr2')],a=rows.indexOf(pill),pi=rows.map(r=>r.querySelector('.pi')),x0=e.clientX,y0=e.clientY,mouse=e.pointerType==='mouse';
