@@ -75,3 +75,5 @@ Object.assign(LOCALES.en,{'pr.title':'Print','pr.bw':'Black & white','pr.theme':
 Object.assign(LOCALES.cz,{'pr.title':'Tisk','pr.bw':'Černobíle','pr.theme':'Barvy motivu','pr.act':'Aktivity','pr.meal':'Jídelníček','pr.day':'Den','pr.name':'Aktivita','pr.supplies':'Potřeby'});
 Object.assign(LOCALES.en,{'pr.cal':'Calendar','pr.table':'Table'});
 Object.assign(LOCALES.cz,{'pr.cal':'Kalendář','pr.table':'Tabulka'});
+Object.assign(LOCALES.en,{viewSup:'Supplies',noStatus:'No status',undo:'Undo',noSup:'No supplies yet. Add them inside an activity.'});
+Object.assign(LOCALES.cz,{viewSup:'Potřeby',noStatus:'Bez stavu',undo:'Zpět',noSup:'Zatím žádné potřeby. Přidejte je v aktivitě.'});

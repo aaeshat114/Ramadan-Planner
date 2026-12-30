@@ -92,8 +92,8 @@ const Activities=()=>{
   const addDay=()=>{if(dsh!==null&&nd.trim())add(nd,dayKey(dsh));setNd('')};
   const closeDay=()=>{addDay();setDsh(null)};
   return <div>
-    <div className="seg" style={{marginBottom:12}}><button className={view==='cal'?'on':''} onClick={()=>setView('cal')}>{t('viewCal')}</button><button className={view==='list'?'on':''} onClick={()=>setView('list')}>{t('viewList')}</button></div>
-    {view==='cal'?<div className="cal">{cell(0)}{grid}{cell(31)}</div>:<div className="card" style={{padding:'4px 16px'}}>{[0,...D,31].map(lrow)}</div>}
+    <div className="seg" style={{marginBottom:12}}><button className={view==='cal'?'on':''} onClick={()=>setView('cal')}>{t('viewCal')}</button><button className={view==='list'?'on':''} onClick={()=>setView('list')}>{t('viewList')}</button><button className={view==='sup'?'on':''} onClick={()=>setView('sup')}>{t('viewSup')}</button></div>
+    {view==='sup'?<SupplyList onOpen={setEd}/>:view==='cal'?<div className="cal">{cell(0)}{grid}{cell(31)}</div>:<div className="card" style={{padding:'4px 16px'}}>{[0,...D,31].map(lrow)}</div>}
     {libOpen?<aside className="lp" data-libz="1"><div className="row sp"><span className="lbl2">{t('library')}</span><button className="ib" style={{width:26,height:26}} aria-label="›" onClick={()=>setLibOpen(false)}>›</button></div>
       <input className="inp" placeholder={t('newAct')} autoComplete="off" value={nl} onChange={e=>setNl(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){add(nl,null);setNl('')}}}/>
       <div className="lpl">{lib.map(x=><span key={x.id} {...drag(x)} className="ch lc hd-activities" onClick={()=>{if(!justDragged())setEd(x.id)}}>{x.name}</span>)}</div></aside>
@@ -119,5 +119,43 @@ const Activities=()=>{
         <form onSubmit={e=>{e.preventDefault();addDay()}}><input className="inp" enterKeyHint="done" placeholder={t('newAct')} style={{margin:'10px 0'}} value={nd} onChange={e=>setNd(e.target.value)}/></form>
         <div className="lbl" style={{margin:'8px 0'}}>{t('library')}</div>
         <div className="row wrap">{lib.length?lib.map(x=><button key={x.id} className="ch lc hd-activities" onClick={()=>upd(x.id,y=>({...y,day:dayKey(dsh)}))}>{x.name}</button>):<span className="mut sm">{t('emptyLib')}</span>}</div></div>}</Sheet>
+  </div>;
+};
+
+// Every supply in the plan, grouped by status. Same-named supplies are combined.
+const SupplyList=({onOpen})=>{
+  const {t,V,updateV}=useApp();
+  const [undo,setUndo]=useState(null);
+  const when=a=>a.day===null?999:dayIdx(a.day);
+  const map=new Map();
+  [...V.activities].sort((a,b)=>when(a)-when(b)).forEach(a=>a.supplies.forEach(s=>(s.statuses.length?s.statuses:['none']).forEach(st=>{
+    const k=st+'|'+s.name.trim().toLowerCase();
+    if(!map.has(k))map.set(k,{k,st,name:s.name.trim(),uses:[],ids:[],all:new Set()});
+    const g=map.get(k);g.uses.push(a);g.ids.push(s.id);s.statuses.forEach(x=>g.all.add(x));
+  })));
+  const rows=[...map.values()];
+  const apply=change=>updateV(v=>({...v,activities:v.activities.map(a=>({...a,supplies:a.supplies.map(s=>change(s))}))}));
+  // Tick one step off; a supply with no steps left becomes Ready.
+  const tick=g=>{
+    const before={};V.activities.forEach(a=>a.supplies.forEach(s=>{if(g.ids.includes(s.id))before[s.id]=s.statuses}));
+    setUndo({name:g.name,before});
+    apply(s=>{if(!g.ids.includes(s.id))return s;const left=s.statuses.filter(x=>x!==g.st);return {...s,statuses:left.length?left:['ready']}});
+  };
+  const restore=()=>{apply(s=>undo.before[s.id]?{...s,statuses:undo.before[s.id]}:s);setUndo(null)};
+  return <div>
+    {undo&&<button className="btn" style={{marginBottom:8}} onClick={restore}>{t('undo')}: {undo.name}</button>}
+    {rows.length===0&&<p className="mut">{t('noSup')}</p>}
+    {['buy','find','prepare','print','none','ready'].map(st=>{
+      const list=rows.filter(g=>g.st===st);if(!list.length)return null;
+      const col=st==='none'?'var(--muted)':statusCol(st),can=st!=='ready'&&st!=='none';
+      return <div key={st} className="card" style={{padding:'10px 14px',marginBottom:10}}>
+        <div style={{display:'flex',alignItems:'center',gap:6,color:col,fontWeight:600}}>{st!=='none'&&<Icon n={'st.'+st} size={15}/>}{t(st==='none'?'noStatus':'st.'+st)} ({list.length})</div>
+        {list.map(g=><div key={g.k} style={{display:'flex',alignItems:'flex-start',gap:10,padding:'8px 0',borderTop:'1px solid var(--line)'}}>
+          {can&&<button aria-label={t('st.ready')+': '+g.name} onClick={()=>tick(g)} style={{width:24,height:24,flex:'none',borderRadius:7,border:'1.5px solid '+col}}/>}
+          <div style={{flex:1,minWidth:0}}><div>{g.name}</div>
+            <div className="mut sm">{g.uses.map((a,i)=><button key={i} style={{marginRight:10,padding:0,color:'inherit',font:'inherit',textAlign:'left'}} onClick={()=>onOpen(a.id)}>{a.day===null?t('library'):dayLabel(t,dayIdx(a.day))} · {a.name}</button>)}</div></div>
+          <span style={{display:'flex',gap:4}}>{[...g.all].filter(x=>x!==st).map(x=><span key={x} style={{color:statusCol(x)}} title={t('st.'+x)}><Icon n={'st.'+x} size={14}/></span>)}</span>
+        </div>)}
+      </div>})}
   </div>;
 };
