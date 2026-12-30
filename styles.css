@@ -389,3 +389,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .one .pcal strong{font-size:1.15em;line-height:1}
 .one .pcal span{margin-top:calc(5px / var(--rows,5));line-height:1.15;padding:.1em .3em}
 .one .pin{padding-bottom:10mm}
+
+/* Preplan: title and filter bar stay at the top while the tasks scroll */
+.app:has(#preplan) .hdr{position:sticky;top:0;z-index:20;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+.pre-bar{position:sticky;top:var(--hh,70px);z-index:19;padding:8px 0 10px}
+.app:has(#preplan) .hdr,.pre-bar{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;background:color-mix(in srgb,var(--bg) 65%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
