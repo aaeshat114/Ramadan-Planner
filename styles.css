@@ -395,3 +395,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .pre-bar{position:sticky;top:var(--hh,70px);z-index:19;padding:8px 0 10px}
 /* No band behind the header: background and illustrations stay put, tasks are clipped as they reach the bar */
 html body:has(#preplan){background-attachment:fixed}
+.pre-bar .seg button{padding-left:12px;padding-right:12px;white-space:nowrap}
+.pre-bar .tile.shift{width:42px;font-size:18px}
+.pre-bar .tile.shift:disabled{opacity:.25}
+.shift-note{position:absolute;left:0;right:0;top:100%;text-align:center;pointer-events:none}
+.shift-note span{display:inline-block;padding:6px 14px;border-radius:99px;background:var(--primary);color:var(--on);font-size:12px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.18)}
