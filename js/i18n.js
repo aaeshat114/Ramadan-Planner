@@ -77,3 +77,7 @@ Object.assign(LOCALES.en,{'pr.cal':'Calendar','pr.table':'Table'});
 Object.assign(LOCALES.cz,{'pr.cal':'Kalendář','pr.table':'Tabulka'});
 Object.assign(LOCALES.en,{viewSup:'Supplies',noStatus:'No status',undo:'Undo',noSup:'No supplies yet. Add them inside an activity.'});
 Object.assign(LOCALES.cz,{viewSup:'Potřeby',noStatus:'Bez stavu',undo:'Zpět',noSup:'Zatím žádné potřeby. Přidejte je v aktivitě.'});
+Object.assign(LOCALES.en,{shiftUp:'Move all tasks up one day',shiftDown:'Move all tasks down one day'});
+Object.assign(LOCALES.cz,{shiftUp:'Posunout všechny úkoly o den nahoru',shiftDown:'Posunout všechny úkoly o den dolů'});
+Object.assign(LOCALES.en,{movedUp:'↑ Tasks moved up one day',movedDown:'↓ Tasks moved down one day'});
+Object.assign(LOCALES.cz,{movedUp:'↑ Úkoly posunuty o den nahoru',movedDown:'↓ Úkoly posunuty o den dolů'});

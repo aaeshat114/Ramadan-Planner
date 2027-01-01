@@ -20,6 +20,12 @@ const Preplan=({st})=>{
     f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f);
     return()=>{removeEventListener('scroll',f);removeEventListener('resize',f)};
   });
+  // Move every task one day (dir -1 = up, 1 = down). Only when the end it moves toward is empty.
+  const canShift=dir=>!lock&&T.length>0&&!T[dir<0?0:T.length-1].task.trim()&&T.some(x=>x.task.trim());
+  const [moved,setMoved]=useState(null);
+  useEffect(()=>{if(!moved)return;
+    const id=setTimeout(()=>setMoved(null),1600);return()=>clearTimeout(id)},[moved]);
+  const shift=dir=>canShift(dir)&&(setMoved({d:dir,n:Date.now()}),true)&&updateV(v=>{const p=[...v.preplan];if(dir<0)p.push(p.shift());else p.unshift(p.pop());return{...v,preplan:p}});
   // Drag by the grip (hold ~0.25 s on touch, just drag with a mouse): the task floats and the ones between it and the target slide one place.
   const grip=e=>{
     const pill=e.currentTarget.closest('.pr2'),rows=[...document.querySelectorAll('#pl .pr2')],a=rows.indexOf(pill),pi=rows.map(r=>r.querySelector('.pi')),x0=e.clientX,y0=e.clientY,mouse=e.pointerType==='mouse';
@@ -45,7 +51,8 @@ const Preplan=({st})=>{
   for(let k=0;k<60;k+=7){const b=T.slice(k,k+7).map((x,j)=>[x,k+j]).filter(([x])=>all||x.task.trim());if(!b.length)continue;const w=Math.ceil((60-k)/7);
     body.push(<div className="wk2" key={'w'+k}><span>{w>1?t('weeksToGo',{n:w}):t('finalWeek')}</span><i></i></div>);b.forEach(([x,i])=>body.push(row(x,i)))}
   return <div>
-    <div className="pre-bar row sp"><div className="seg"><button className={all?'on':''} onClick={()=>setFilter('all')}>{t('allDays')}</button><button className={all?'':'on'} onClick={()=>setFilter('planned')}>{t('withTasks')}</button></div><button className="tile" style={{width:48}} aria-label={t(lock?'unlock':'lock')} onClick={toggleLock}><Icon n={lock?'lock':'unlock'}/></button></div>
+    <div className="pre-bar row sp"><div className="seg"><button className={all?'on':''} onClick={()=>setFilter('all')}>{t('allDays')}</button><button className={all?'':'on'} onClick={()=>setFilter('planned')}>{t('withTasks')}</button></div><div style={{display:'flex',gap:6}}>{[-1,1].map(d=><button key={d} className="tile shift" aria-label={t(d<0?'shiftUp':'shiftDown')} title={t(d<0?'shiftUp':'shiftDown')} disabled={!canShift(d)} onClick={()=>shift(d)}>{d<0?'↑':'↓'}</button>)}<button className="tile" style={{width:42}} aria-label={t(lock?'unlock':'lock')} onClick={toggleLock}><Icon n={lock?'lock':'unlock'}/></button></div>
+      <div className="shift-note" role="status">{moved&&<span key={moved.n}>{t(moved.d<0?'movedUp':'movedDown')}</span>}</div></div>
     <div id="pl">{body.length?body:<p className="mut" style={{textAlign:'center',padding:'20px 0'}}>{t('noTasksYet')}</p>}</div>
     {!lock&&all&&<p className="mut sm" style={{textAlign:'center',margin:'14px 0 0'}}>{t('dragHint')}</p>}
   </div>;
